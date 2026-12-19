@@ -141,6 +141,8 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 .hist{list-style:none;margin:14px 0 0;padding:0}.hist li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dot{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#2c4e9a,#0a1838);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.dot svg{width:20px;height:20px}
 .hist .t{flex:1}.hist .t b{display:block}.hist .t small{color:var(--mute);font-size:13px}.hist .a{font-weight:800;text-align:right}.hist .a small{display:block;font-weight:600;color:var(--ok);font-size:12.5px}
+.kw{border:0;background:none;color:var(--goldt);font:700 13px "Plus Jakarta Sans",sans-serif;padding:4px 0 0;cursor:pointer;display:block}
+.dokf{width:100%;height:60dvh;border:1px solid var(--line);border-radius:14px;margin-top:12px;background:#eef1f6}
 .hist li.awal .dot{background:light-dark(#eef2f8,#1a2b4c)}
 .sum{display:flex;justify-content:space-between;margin-top:14px;font-weight:700}
 .note{margin-top:12px;font-size:13.5px;color:var(--mute)}
@@ -254,7 +256,7 @@ function renderTabs(){const x=L[cur],p=x.p,h=x.h;
     `<table class="sched"><thead><tr><th>Bulan</th><th>Angsuran</th><th>Sisa pokok</th></tr></thead><tbody>`+h.rows.map(r=>`<tr><td>${C.bln(r.periode)}</td><td class="num">${rp(r.total)}</td><td class="num">${rp(r.sisa)}</td></tr>`).join('')+`</tbody></table>
     <p class="note">Perkiraan dari syarat pinjaman Anda: pokok ${rp(h.P)}${p.tenor?' · '+p.tenor+' bulan':''} · ${C.esc(C.bungaLabel(p))}. Angka resmi mengikuti potongan tiap bulan.</p>`;
   const H=h.bayar.slice().reverse();
-  $('t1').innerHTML='<ul class="hist">'+H.map(b=>{const t=+b.pokok+ +b.bunga+ +b.admin+ +b.denda;return `<li><span class="dot">${ICON}</span><div class="t"><b>${C.bulan(b.periode)} · ${C.JENIS[b.jenis]||b.jenis}</b><small>${b.cara?C.CARA[b.cara]:''}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small></div><div class="a num">${rp(t)}<small>Pokok ${rp(+b.pokok)}</small></div></li>`}).join('')+
+  $('t1').innerHTML='<ul class="hist">'+H.map(b=>{const t=+b.pokok+ +b.bunga+ +b.admin+ +b.denda;return `<li><span class="dot">${ICON}</span><div class="t"><b>${C.bulan(b.periode)} · ${C.JENIS[b.jenis]||b.jenis}</b><small>${b.cara?C.CARA[b.cara]:''}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small><button class="kw" type="button" data-kw="${h.bayar.indexOf(b)}">Lihat kwitansi</button></div><div class="a num">${rp(t)}<small>Pokok ${rp(+b.pokok)}</small></div></li>`}).join('')+
     (h.pokokSebelum>0?`<li class="awal"><span class="dot"></span><div class="t"><b>Sebelum ${C.bulan(C.ymStr(C.addM(C.ym(p.posisi_per),1)))}</b><small>Ringkasan dari rekap admin</small></div><div class="a num">${rp(h.pokokSebelum)}<small>Pokok terbayar</small></div></li>`:'')+'</ul>'+
     `<div class="sum"><span>Total pokok sudah dibayar</span><span class="num">${rp(Math.max(0,h.pokokTerbayar))}</span></div>`;
   $('t2').innerHTML=`<div class="docs">
@@ -280,6 +282,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('mod').hidden=true
 $('t2').onclick=e=>{const b=e.target.closest('button[data-doc]');if(!b)return;const {p,h}=L[cur];
   if(b.dataset.doc==='akad')modal('Ringkasan pinjaman '+(p.kode||''),`<dl><dt>Produk</dt><dd>${C.esc(C.PRODUK[p.produk]||'Pinjaman')}</dd><dt>Tanggal pinjam</dt><dd>${C.tgl(p.tgl_pinjam)}</dd><dt>Pokok pinjaman</dt><dd class="num">${rp(h.P)}</dd><dt>Tenor</dt><dd>${p.tenor?p.tenor+' bulan':'–'}</dd><dt>Bunga</dt><dd>${C.esc(C.bungaLabel(p))}</dd><dt>Cicilan normal</dt><dd class="num">${p.cicilan?rp(+p.cicilan):'–'}</dd>${+p.admin_bulanan?`<dt>Biaya admin</dt><dd class="num">${rp(+p.admin_bulanan)}/bulan</dd>`:''}<dt>Jaminan</dt><dd>${C.esc(p.jaminan||'–')}</dd></dl><p>Syarat pinjaman sesuai kesepakatan dengan Central Sakti Finance.</p>`);
   else modal('Kartu angsuran '+(p.kode||''),`<dl><dt>Pokok sudah dibayar</dt><dd class="num">${rp(Math.max(0,h.pokokTerbayar))}</dd><dt>Sisa pokok</dt><dd class="num">${rp(h.sisa)}</dd><dt>Sisa angsuran</dt><dd>${h.lunas?'0':h.sisaAngsuran!=null?'±'+h.sisaAngsuran+' kali':'–'}</dd><dt>Perkiraan lunas</dt><dd>${h.lunas?'Lunas':h.lunasPada?C.bulan(h.lunasPada):'–'}</dd></dl><p>Rincian per bulan ada di tab Jadwal.</p>`)};
+$('t1').onclick=e=>{const k=e.target.closest('[data-kw]');if(!k)return;const {p,h}=L[cur],b=h.bayar[+k.dataset.kw];if(!b)return;
+  const o=C.kwitansi(p,h,b,DATA.karyawan.nama,DATA.karyawan.cabang?'Cabang '+DATA.karyawan.cabang:'',null),html=C.dokumen(o);
+  modal('Kwitansi '+o.nomor,`<iframe class="dokf" id="dokF" title="Kwitansi"></iframe><button class="btn gold w" type="button" id="kwC" style="margin-top:12px">Simpan / cetak PDF</button>`);
+  $('dokF').srcdoc=html;$('kwC').onclick=()=>C.cetak(html)};
 $('howB').onclick=()=>{const {h}=L[cur],c=caraTerakhir(h);modal('Cara bayar angsuran',c==='kasir'?`<p style="font-size:16px;color:var(--ink)">Bayar di kasir cabang, lalu simpan kwitansinya.</p><p>Pembayaran muncul di portal setelah dicatat admin.</p>`:`<p style="font-size:16px;color:var(--ink)">Angsuran dipotong dari gaji lewat GreatDay.</p><p>Kalau bulan ini tidak terpotong, terpotong sebagian, atau angkanya berbeda, hubungi admin. Potongan muncul di portal setelah dicatat admin.</p>`)};
 
 /* ===== masuk: OTP WhatsApp ===== */

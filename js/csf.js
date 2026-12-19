@@ -93,5 +93,80 @@
     return j;
   }
 
-  window.CSF = Object.assign(CSF, { rp, pct, bulan, bln, tgl, judul, esc, hitung, bungaLabel, api, JENIS, CARA, PRODUK, ym, addM, ymStr, kini, selisihBulan });
+
+  /* ===== tagihan & kwitansi ===== */
+  function terbilang(n) {
+    n = Math.floor(Math.abs(+n || 0));
+    const a = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+    const f = x => x < 12 ? a[x] : x < 20 ? f(x - 10) + ' belas' : x < 100 ? f(Math.floor(x / 10)) + ' puluh' + (x % 10 ? ' ' + f(x % 10) : '')
+      : x < 200 ? 'seratus' + (x - 100 ? ' ' + f(x - 100) : '') : x < 1000 ? f(Math.floor(x / 100)) + ' ratus' + (x % 100 ? ' ' + f(x % 100) : '')
+      : x < 2000 ? 'seribu' + (x - 1000 ? ' ' + f(x - 1000) : '') : x < 1e6 ? f(Math.floor(x / 1000)) + ' ribu' + (x % 1000 ? ' ' + f(x % 1000) : '')
+      : x < 1e9 ? f(Math.floor(x / 1e6)) + ' juta' + (x % 1e6 ? ' ' + f(x % 1e6) : '') : f(Math.floor(x / 1e9)) + ' miliar' + (x % 1e9 ? ' ' + f(x % 1e9) : '');
+    const t = n === 0 ? 'nol' : f(n);
+    return t.charAt(0).toUpperCase() + t.slice(1) + ' rupiah';
+  }
+  const kodeNo = p => (p.kode || 'KDS').replace(/\s/g, '');
+  /* nomor kwitansi tetap: kode pinjaman + bulan (+ urutan kalau sebulan lebih dari sekali) */
+  function nomorKwitansi(p, h, b) {
+    const sama = h.bayar.filter(x => x.periode === b.periode), i = sama.indexOf(b);
+    return `KWT/${kodeNo(p)}/${b.periode.slice(0, 7).replace('-', '')}${i > 0 ? '-' + (i + 1) : ''}`;
+  }
+  function sisaSetelah(p, h, b) {
+    let s = +p.sisa_pokok_awal;
+    for (const x of h.bayar) { s -= +x.pokok || 0; if (x === b) break; }
+    return Math.max(0, s);
+  }
+  function dokumen(o) {
+    const sym = (document.getElementById('csf-logo') || {}).outerHTML || '';
+    const baris = o.rows.filter(r => r[1]).map(r => `<tr><td>${esc(r[0])}</td><td class="r">${rp(r[1])}</td></tr>`).join('');
+    return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(o.judul)} ${esc(o.nomor)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<style>@page{size:A5;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#eef1f6;font:14px/1.5 "Plus Jakarta Sans",Arial,sans-serif;color:#121d36}
+.lb{max-width:560px;margin:16px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px -30px rgba(11,29,69,.5);position:relative}
+.hd{display:flex;align-items:center;gap:12px;padding:18px 22px;background:linear-gradient(160deg,#17346f,#0a1a40);color:#fff;border-bottom:4px solid #FFBC05}
+.hd svg{width:38px;height:49px;flex:none}.hd b{font:800 15px Montserrat,sans-serif;display:block;letter-spacing:.01em}.hd small{color:#c6d0e4;font-size:12px}
+.hd .j{margin-left:auto;text-align:right}.hd .j small{display:block!important;font-size:11.5px;color:#c6d0e4}.hd .j b{font:800 17px "Plus Jakarta Sans",sans-serif;color:#ffd75e}.hd .j small{display:block}
+.bd{padding:18px 22px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:14px}.g small{display:block;color:#566278;font-size:11.5px}.g b{font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:8px 0;border-bottom:1px solid #e1e6ef}.r{text-align:right;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff7dd;border:1px solid #f3d999}
+.tot b{font-size:22px;letter-spacing:-.02em}.tb{font-style:italic;color:#566278;font-size:13px;margin-top:6px}
+.ct{margin-top:14px;font-size:12.5px;color:#3b4760}.ct p{margin:3px 0}.ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;font-size:12px;color:#566278}
+.ttd{text-align:center;min-width:150px}.ttd span{display:block;margin-top:44px;border-top:1px solid #9aa5ba;padding-top:4px}
+.cap{position:absolute;right:22px;top:96px;transform:rotate(-12deg);border:3px solid #127a4a;color:#127a4a;font:800 20px Montserrat,sans-serif;padding:4px 12px;border-radius:8px;opacity:.85}
+.no-print{max-width:560px;margin:0 auto 16px;display:flex;gap:8px;padding:0 4px}.no-print button{flex:1;min-height:46px;border:0;border-radius:12px;font:700 15px "Plus Jakarta Sans",sans-serif;background:#0b1d45;color:#fff;cursor:pointer}
+@media(max-width:460px){.hd{padding:14px 16px}.hd small{display:none}.hd b{font-size:13px}.hd .j b{font-size:15px}.bd{padding:14px 16px}.cap{top:76px}}
+@media print{body{background:#fff}.lb{box-shadow:none;margin:0;max-width:none;border-radius:0}.no-print{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
+<svg width="0" height="0" style="position:absolute">${sym}</svg>
+<div class="lb">${o.cap ? `<div class="cap">${esc(o.cap)}</div>` : ''}
+<div class="hd"><svg viewBox="0 0 500 638"><use href="#csf-logo"/></svg><div><b>CENTRAL SAKTI FINANCE</b><small>Central Sakti Group · Surakarta–Wonogiri</small></div><div class="j"><b>${esc(o.judul)}</b><small>${esc(o.nomor)}</small></div></div>
+<div class="bd"><div class="g"><div><small>${esc(o.labelKepada || 'Kepada')}</small><b>${esc(o.kepada)}</b><small>${esc(o.kepadaSub || '')}</small></div><div><small>Tanggal</small><b>${esc(o.tanggal)}</b></div>
+<div style="grid-column:1/-1"><small>${esc(o.labelUntuk || 'Untuk')}</small><b>${esc(o.untuk)}</b></div></div>
+<table>${baris}</table>
+<div class="tot"><span>${esc(o.labelTotal || 'Total')}</span><b>${rp(o.total)}</b></div><div class="tb">${terbilang(o.total)}</div>
+<div class="ct">${(o.catatan || []).filter(Boolean).map(c => `<p>${esc(c)}</p>`).join('')}</div>
+<div class="ft"><span>Dokumen dibuat oleh sistem Central Sakti Finance.<br>Admin WhatsApp 0811-295-886</span><div class="ttd">${esc(o.ttd || 'Admin')}<span>Central Sakti Finance</span></div></div></div></div>
+<div class="no-print"><button onclick="print()">Cetak / simpan PDF</button></div></body></html>`;
+  }
+  function kwitansi(p, h, b, nama, sub, oleh) {
+    const tot = (+b.pokok || 0) + (+b.bunga || 0) + (+b.admin || 0) + (+b.denda || 0), sisa = sisaSetelah(p, h, b);
+    return {
+      judul: 'KWITANSI', nomor: nomorKwitansi(p, h, b), tanggal: b.tgl_bayar ? tgl(b.tgl_bayar) : bulan(b.periode),
+      labelKepada: 'Telah diterima dari', kepada: judul(nama), kepadaSub: sub, labelUntuk: 'Untuk pembayaran',
+      untuk: `${JENIS[b.jenis] || 'Pembayaran'} ${bulan(b.periode)} · ${p.kode || 'Tanpa nomor KB'} · ${PRODUK[p.produk] || 'Pinjaman'}`,
+      rows: [['Pokok', +b.pokok], ['Bunga', +b.bunga], ['Biaya admin', +b.admin], ['Denda', +b.denda]], labelTotal: 'Jumlah diterima', total: tot,
+      catatan: [b.cara ? 'Cara bayar: ' + CARA[b.cara] : null, 'Sisa pokok setelah pembayaran ini: ' + rp(sisa), b.catatan && !/^Dari rekap/.test(b.catatan) ? 'Catatan: ' + b.catatan : null],
+      cap: sisa <= 1 ? 'LUNAS' : null, ttd: oleh || 'Admin'
+    };
+  }
+  function teksWA(o) {
+    return `*${o.judul} ${o.nomor}*\nCentral Sakti Finance\n\n${o.labelKepada || 'Kepada'}: ${o.kepada}\n${o.labelUntuk || 'Untuk'}: ${o.untuk}\n` +
+      o.rows.filter(r => r[1]).map(r => `${r[0]}: ${rp(r[1])}`).join('\n') + `\n*${o.labelTotal || 'Total'}: ${rp(o.total)}*\n` + (o.catatan || []).filter(Boolean).join('\n');
+  }
+  function cetak(html) {
+    const w = window.open('', '_blank');
+    if (!w) { alert('Izinkan pop-up di browser untuk mencetak.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    w.onload = () => setTimeout(() => { try { w.focus(); w.print(); } catch (_) { } }, 500);
+  }
+  window.CSF = Object.assign(CSF, { terbilang, nomorKwitansi, sisaSetelah, dokumen, kwitansi, teksWA, cetak, rp, pct, bulan, bln, tgl, judul, esc, hitung, bungaLabel, api, JENIS, CARA, PRODUK, ym, addM, ymStr, kini, selisihBulan });
 })();
