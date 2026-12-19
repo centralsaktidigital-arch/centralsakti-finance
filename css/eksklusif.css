@@ -174,3 +174,27 @@
 :root .seal .ring text{font-size:16px}}
 :root .pesan blockquote{margin-top:26px}
 @media(max-width:560px){:root .pilar>div{padding:18px 0}}
+:root h1,:root h2{font-family:"Plus Jakarta Sans",Arial,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.06}
+:root h2{font-size:clamp(30px,3.6vw,46px)}
+:root h1 em,:root h2 em,:root .hero h1 em,:root .about h2 em,:root .apply h2 em{font-style:normal;color:inherit;display:inline}
+:root .hero h1{font-family:"Plus Jakarta Sans",Arial,sans-serif;font-weight:800;font-size:clamp(36px,4.6vw,60px);line-height:1.02;letter-spacing:-.035em;margin-top:20px}
+:root .cd h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:22px;line-height:1.25;letter-spacing:-.015em}
+:root .grp h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:19px;letter-spacing:-.015em}
+:root .req h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:18px}
+:root .pilar h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:21px;line-height:1.25;letter-spacing:-.015em}
+:root .pilar i{font:700 13px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;font-style:normal}
+:root .mq span{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-style:normal;font-size:clamp(15px,1.4vw,18px);letter-spacing:-.01em}
+:root .step i{font:800 24px/1 "Plus Jakarta Sans",sans-serif}
+:root .big{font-weight:800;font-size:clamp(40px,5vw,58px)}
+:root .sb b{font-weight:800;font-size:clamp(24px,2.4vw,30px);letter-spacing:-.02em}
+:root .float b{font-weight:800}
+:root .mono b{font:800 clamp(56px,7vw,88px)/1 Montserrat,"Plus Jakarta Sans",sans-serif;letter-spacing:0}
+:root .pesan blockquote::before{font:800 120px/1 "Plus Jakarta Sans",sans-serif;top:-18px}
+:root .pesan blockquote p{font:500 clamp(20px,1.9vw,26px)/1.55 "Plus Jakarta Sans",sans-serif;letter-spacing:-.01em}
+:root .pesan blockquote em{font-style:normal;font-weight:700}
+@media(max-width:600px){:root h2{font-size:clamp(28px,8vw,34px)}
+:root .hero h1{font-size:clamp(34px,9.6vw,40px)}
+:root .cd h3{font-size:22px}
+:root .big{font-size:clamp(38px,11vw,46px)}
+:root .sb b{font-size:24px}
+:root .pesan blockquote p{font-size:19px}}
