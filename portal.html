@@ -4,26 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal Nasabah · Central Sakti Finance</title>
-<meta name="claude:search" content="Portal nasabah layanan pembiayaan: nasabah masuk dengan kode OTP WhatsApp lalu melihat sisa pokok, angsuran berikutnya dan hitung mundur jatuh tempo, jadwal angsuran per 30 hari, riwayat pembayaran potong gaji atau kasir, dokumen akad dan status BPKB, serta status pengajuan baru. Tampilan aplikasi biru dongker dan emas dengan cincin progres pelunasan, seperti aplikasi leasing.">
-<meta name="description" content="Portal Nasabah Central Sakti Finance: cek sisa angsuran, jadwal, riwayat pembayaran, dan dokumen akad.">
+<meta name="description" content="Portal Nasabah Central Sakti Finance: cek sisa pinjaman, angsuran berikutnya, jadwal, dan riwayat potongan gaji.">
 <meta name="theme-color" content="#0b1d45">
+<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tenang dan jujur seperti buku angsuran resmi; angka jelas, tidak ada yang disembunyikan
-   IDEA: kartu angsuran emas di dompet nasabah: cincin pelunasan seperti segel, motif kawung tipis
+   IDEA: kartu angsuran emas di dompet karyawan: cincin pelunasan seperti segel, motif kawung tipis
    PICTURE: cincin progres pelunasan emas + angka sisa pokok besar di kartu dongker
    COLOUR & TYPE: dongker #0b1d45, emas #FFBC05, putih; Plus Jakarta Sans, logo Montserrat; angka tabular
-   LAYOUT: masuk OTP → sapaan → kartu pinjaman (geser) → angsuran berikutnya → tab jadwal/riwayat/dokumen → pengajuan → bantuan */
+   LAYOUT: masuk OTP → (daftar/menunggu) → sapaan → kartu pinjaman → angsuran berikutnya → tab jadwal/riwayat/dokumen → bantuan */
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#08142c);--card:light-dark(#fff,#10203d);--ink:light-dark(#121d36,#eef2f8);--mute:light-dark(#566278,#a9b4c6);--line:light-dark(#e1e6ef,#21345a);--navy:#0b1d45;--navyt:light-dark(#0b1d45,#b3c7f0);--gold:#FFBC05;--goldt:light-dark(#8a6a1f,#e6c676);--gg:linear-gradient(135deg,#fff1b8 0%,#FFBC05 45%,#c98a00 100%);--ok:light-dark(#127a4a,#5fd39a);--warn:light-dark(#a15c00,#ffc266);--sh:0 1px 0 rgba(255,255,255,.7) inset,0 24px 50px -30px rgba(11,29,69,.45),0 6px 14px -10px rgba(11,29,69,.25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:var(--navyt)}p{margin:0;text-wrap:pretty}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(180deg,#1b3a80,var(--navy));color:#fff;font:700 16px "Plus Jakarta Sans",sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -12px rgba(11,29,69,.8)}
 .btn.gold{background:var(--gg);color:#2a1d04}.btn.wa{background:#1faa59}.btn.ghost{background:transparent;color:var(--navyt);box-shadow:inset 0 0 0 1.5px currentColor}.btn.w{width:100%}
+.btn[disabled]{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .kawung{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23FFBC05' stroke-width='1.1'%3E%3Cellipse cx='28' cy='13' rx='7' ry='11'/%3E%3Cellipse cx='28' cy='43' rx='7' ry='11'/%3E%3Cellipse cx='13' cy='28' rx='11' ry='7'/%3E%3Cellipse cx='43' cy='28' rx='11' ry='7'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3C/g%3E%3C/svg%3E");background-size:56px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -33,42 +33,71 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs><symbol id="csf-logo" viewBox="0 0 500 638"><path fill="#fff" d="M250 0 500 117 500 311 499.1 331.6 496.5 351.8 492.3 371.6 486.5 390.9 483 400.4 475.1 419 470.6 428.2 460.6 446.2 455.2 455 443.4 472.3 437.1 480.8 423.8 497.4 409.4 513.5 394.2 529.2 378.1 544.5 361.3 559.2 343.9 573.5 325.9 587.4 307.5 600.8 288.6 613.6 269.4 626.1 250 638 221 619.9 192.5 600.8 165 580.5 138.7 559.2 113.8 536.9 98.1 521.4 76.2 497.4 62.9 480.8 50.6 463.7 44.8 455 34.2 437.2 24.9 419 17 400.4 10.4 381.3 7.7 371.6 3.5 351.8 0.9 331.6 0 311 0 117Z"/><path fill="#FFBC05" d="M191 259.7 191 387.7 298 343.8 298 363.8 106.6 442.3 120.5 459.9 133.1 474 140.9 482.2 352 395.7 352 267.7 245 311.6 245 291.6 500 187 500 117 250 0 0 117 0 311 0.9 331.6 3.5 351.8 7.7 371.6 13.5 390.9 17 400.4 24.9 419 29.4 428.2 39.4 446.2 44.8 455 56.6 472.3 62.9 480.8 76.2 497.4 90.6 513.5 105.8 529.2 121.9 544.5 138.7 559.2 156.1 573.5 174.1 587.4 192.5 600.8 211.4 613.6 230.6 626.1 250 638 279 619.9 298.1 607.3 316.7 594.1 335 580.5 361.3 559.2 378.1 544.5 394.2 529.2 409.4 513.5 423.8 497.4 437.1 480.8 449.4 463.7 460.6 446.2 470.6 428.2 479.2 409.8 486.5 390.9 489.6 381.3 438.8 402.1 435 410 426.2 425.7 421.4 433.5 411 448.9 393.2 471.5 380.1 486.3 366 500.8 343.4 521.9 327.3 535.5 310.6 548.8 284.4 568 266.4 580.3 250 591 233.6 580.3 215.6 568 189.4 548.8 172.7 535.5 156.6 521.9 134 500.8 119.9 486.3 106.8 471.5 89 448.9 78.6 433.5 73.8 425.7 65 410 61.2 402 54.3 386 51.4 377.9 46.5 361.6 42.9 345.1 40.7 328.2 40 310.6 40 142.4 250 44.2 460 142.4 460 149.4Z"/><path fill="#021D50" d="M59.5 334.4 60.7 342 63.9 357.1 66 364.6 71.1 379.6 74.1 387 81.1 401.8 89.2 416.5 95.2 426 171.6 394.6 171.6 373.2 122 350 122 194.6 250 134.7 340.9 177.2 421.4 144.2 250 64 58 153.9 58 310.4 58.2 318.9ZM373 260.1 373 467.4 391 445.6 406.3 423.8 415 409.1 422.6 394.4 423 393.4 423 388.6 495.1 359 498 341.8 499.1 331.6 499.8 321.4 500 307 423 338.6 423 288.6 500 257 500 208ZM192.2 528.1 217.3 547.1 250 569.6 274.1 553.3 299.6 534.6 315.9 521.6 331.5 508.4 353 488.4 353 416.3 156.1 497 176.2 515Z"/></symbol></svg>
 
 <style>
-#login{min-height:100dvh;display:grid;place-items:center;padding:28px 18px;color:#fff;position:relative;overflow:hidden;background:radial-gradient(70% 50% at 70% 10%,rgba(80,120,215,.55),transparent 60%),linear-gradient(160deg,#0d2458,#06112b)}
-#login .kawung{position:absolute;inset:0;opacity:.07}
+#gerbang{min-height:100dvh;display:grid;place-items:center;padding:28px 18px;color:#fff;position:relative;overflow:hidden;background:radial-gradient(70% 50% at 70% 10%,rgba(80,120,215,.55),transparent 60%),linear-gradient(160deg,#0d2458,#06112b)}
+#gerbang>.kawung{position:absolute;inset:0;opacity:.07}
 .lcard{position:relative;width:min(420px,100%);text-align:center}
-.lcard svg{width:84px;height:107px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5));animation:bob 6s ease-in-out infinite}
+.lcard>svg{width:84px;height:107px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5));animation:bob 6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .lcard h1{color:#fff;font-size:30px;margin-top:18px}.lcard .s{color:#c6d0e4;margin-top:8px}
 .panel{margin-top:26px;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,188,5,.35);border-radius:22px;padding:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.panel label{display:block;font-weight:700;margin-bottom:8px}
-.panel input{width:100%;min-height:54px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(4,15,44,.5);color:#fff;font:700 18px "Plus Jakarta Sans",sans-serif;padding:0 16px;letter-spacing:.02em}
-.panel input:focus{outline:none;border-color:var(--gold)}
+.panel h2{color:#fff;font-size:20px;margin-bottom:8px}.panel p{color:#d5dcea;font-size:15px}
+.panel label{display:block;font-weight:700;margin:14px 0 8px}.panel label:first-child{margin-top:0}
+.panel input,.panel select{width:100%;min-height:54px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(4,15,44,.5);color:#fff;font:700 17px "Plus Jakarta Sans",sans-serif;padding:0 16px}
+.panel select option{color:#121d36}
+.panel input::placeholder{color:#8f9bb5;font-weight:500}
+.panel input:focus,.panel select:focus{outline:none;border-color:var(--gold)}
 .otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.otp input{text-align:center;padding:0;font-size:22px}
 .hint{margin-top:12px;font-size:13.5px;color:#c6d0e4}.hint b{color:#ffd75e}
-.panel .btn{margin-top:16px}.err{color:#ff9a9a;font-size:14px;min-height:1.3em;margin-top:8px}
+.panel .btn{margin-top:16px}.err{color:#ff9a9a;font-size:14px;min-height:1.3em;margin-top:8px}.err a{color:#ffd75e}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}.links button,.links a{background:none;border:0;color:#ffd75e;font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:6px 0;text-decoration:none}.links button[disabled]{color:#8f9bb5;cursor:default}
 .back{display:inline-block;margin-top:22px;color:#c6d0e4;font-size:14px}
+.stat{display:flex;gap:12px;align-items:flex-start;margin-top:6px}.stat i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--gg);color:#2a1d04;font-style:normal;font-weight:800}
 </style>
-<section id="login" aria-label="Masuk Portal Nasabah">
+<section id="gerbang" aria-label="Masuk Portal Nasabah">
   <div class="kawung" aria-hidden="true"></div>
   <div class="lcard">
     <svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>
     <h1>Portal Nasabah</h1>
-    <p class="s">Cek sisa angsuran, jadwal, dan riwayat pembayaran Anda.</p>
+    <p class="s">Cek sisa pinjaman, angsuran bulan depan, dan riwayat potongan gaji Anda.</p>
+
     <form class="panel" id="step1" novalidate>
       <label for="hp">Nomor WhatsApp</label>
-      <input id="hp" inputmode="tel" autocomplete="tel" value="0812 3456 7890">
-      <div class="err" id="e1"></div>
-      <button class="btn gold w" type="submit">Kirim kode OTP</button>
+      <input id="hp" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890">
+      <div class="err" id="e1" role="alert"></div>
+      <button class="btn gold w" type="submit" id="b1">Kirim kode lewat WhatsApp</button>
       <p class="hint">Kode 6 angka dikirim ke WhatsApp Anda. Admin dan petugas tidak pernah meminta kode ini.</p>
     </form>
+
     <form class="panel" id="step2" novalidate hidden>
       <label>Masukkan kode dari WhatsApp</label>
-      <div class="otp" id="otp"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"></div>
-      <div class="err" id="e2"></div>
-      <button class="btn gold w" type="submit">Masuk</button>
-      <p class="hint">Mode contoh: kode <b>123456</b>. Di versi asli, kode dikirim lewat WhatsApp dan berlaku 5 menit.</p>
+      <div class="otp" id="otp"><input inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"></div>
+      <div class="err" id="e2" role="alert"></div>
+      <button class="btn gold w" type="submit" id="b2">Masuk</button>
+      <div class="links"><button type="button" id="ganti">Ganti nomor</button><button type="button" id="ulang" disabled>Kirim ulang</button></div>
+      <p class="hint" id="h2">Kode berlaku 5 menit.</p>
     </form>
-    <a class="back" href="./">← Kembali ke website</a>
+
+    <form class="panel" id="daftar" novalidate hidden>
+      <h2>Daftarkan nomor Anda</h2>
+      <p>Nomor <b id="dHp"></b> belum terhubung ke data pinjaman. Isi data di bawah; admin akan mencocokkan dengan data karyawan.</p>
+      <p id="dTolak" class="err" hidden></p>
+      <label for="dNama">Nama lengkap sesuai KTP</label>
+      <input id="dNama" autocomplete="name" maxlength="120">
+      <label for="dCab">Cabang tempat bekerja</label>
+      <select id="dCab"><option value="">Pilih cabang</option><option>PKL</option><option>NSK</option><option>HO</option><option>MJ9</option><option>YOS</option><option>WNG</option><option value="LAIN">Lainnya</option></select>
+      <label for="dKb">Nomor KB (kalau tahu)</label>
+      <input id="dKb" placeholder="Contoh: KB 104" maxlength="30" autocapitalize="characters">
+      <div class="err" id="e3" role="alert"></div>
+      <button class="btn gold w" type="submit" id="b3">Kirim pendaftaran</button>
+    </form>
+
+    <div class="panel" id="tunggu" hidden>
+      <div class="stat"><i>✓</i><div><h2>Pendaftaran sedang dicek</h2><p>Terima kasih, <b id="tNama"></b>. Admin akan mencocokkan nomor <b id="tHp"></b> dengan data pinjaman Anda. Setelah disetujui, buka lagi halaman ini.</p></div></div>
+      <a class="btn wa w" id="tWa" target="_blank" rel="noopener">Hubungi admin</a>
+      <div class="links"><button type="button" id="tCek">Cek lagi</button><button type="button" class="keluar">Keluar</button></div>
+    </div>
+
+    <a class="back" href="./">← Kembali ke website</a> · <a class="back" href="?contoh">Lihat contoh tampilan</a>
   </div>
 </section>
 
@@ -76,7 +105,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 #app{min-height:100dvh}
 .top{position:sticky;top:0;z-index:20;background:rgba(11,30,74,.97);color:#fff;border-bottom:1px solid rgba(255,188,5,.25)}
 .top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:64px}
-.top svg{width:32px;height:41px;flex:none}.top b{font-family:Montserrat,"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:14px;line-height:1;letter-spacing:-.005em}.top small{display:block;color:#c6d0e4;font-size:12px;font-weight:600;margin-top:3px}
+.top svg{width:32px;height:41px;flex:none}.top b{font-family:Montserrat,"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:14px;line-height:1}.top small{display:block;color:#c6d0e4;font-size:12px;font-weight:600;margin-top:3px}
 .top a,.top button{margin-left:auto;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:12px;min-height:42px;padding:0 14px;font:700 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.top a+button{margin-left:6px}
 .demo{background:var(--gg);color:#2a1d04;font-size:13.5px;font-weight:700;text-align:center;padding:8px 14px}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 90px}
@@ -85,177 +114,223 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:20px}
 .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.ttl h2{font-size:19px}.ttl span{font-size:13px;color:var(--mute)}
-</style>
-<main id="app" hidden>
-  <header class="top"><div class="in">
-    <svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>
-    <div><b>CENTRAL SAKTI FINANCE</b><small>Portal Nasabah</small></div>
-    <a href="./">Website</a><button id="out" type="button">Keluar</button>
-  </div></header>
-  <div class="demo">Contoh tampilan · semua nama dan angka di halaman ini fiktif</div>
-  <div class="wrap">
-    <div class="hi"><h1>Halo, Budi Santoso</h1><p>Karyawan Central Sakti · Cabang YOS · No. nasabah CSF-0457</p></div>
-
-<style>
-.loans{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:18px;scrollbar-width:none}
+.loans{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
+.loans.satu{grid-auto-columns:100%}
 .loans::-webkit-scrollbar{display:none}
 @media(min-width:861px){.loans{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible}}
 .loan{scroll-snap-align:start;position:relative;overflow:hidden;text-align:left;border:0;cursor:pointer;border-radius:24px;padding:20px;color:#fff;font:inherit;background:radial-gradient(70% 70% at 100% 0%,rgba(255,188,5,.25),transparent 70%),linear-gradient(160deg,#17346f,#0a1a40 70%);box-shadow:0 26px 50px -28px rgba(11,29,69,.85),inset 0 1px 0 rgba(255,255,255,.15);outline:3px solid transparent;transition:outline-color .2s,transform .2s}
 .loan[aria-pressed=true]{outline-color:var(--gold)}.loan:hover{transform:translateY(-2px)}
+.loan.selesai{background:linear-gradient(160deg,#1c3b2f,#0b2119 70%)}
 .loan .kawung{position:absolute;inset:0;opacity:.07}.loan>*{position:relative}
 .lt{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c6d0e4}.lt b{color:#fff;font-size:15.5px;display:block}
 .lb{display:flex;align-items:center;gap:18px;margin-top:16px}
 .ring{width:104px;height:104px;flex:none}.ring text{font-family:"Plus Jakarta Sans",sans-serif}
 .lb small{display:block;color:#c6d0e4;font-size:13px}.lb .amt{font-size:28px;font-weight:800;letter-spacing:-.03em;background:var(--gg);-webkit-background-clip:text;background-clip:text;color:#ffd75e;-webkit-text-fill-color:transparent;display:block}
 .lb .end{font-size:13.5px;color:#e3e9f5;margin-top:6px}
-.next{margin-top:6px}.next .big{font-size:36px;font-weight:800;letter-spacing:-.035em;color:var(--navyt)}.next .due{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;color:var(--mute)}
+.next .big{font-size:36px;font-weight:800;letter-spacing:-.035em;color:var(--navyt)}.next .due{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;color:var(--mute)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
 .chip.d{background:light-dark(#fff3d1,#3a2c05);color:var(--warn)}.chip.ok{background:light-dark(#e3f6ec,#0d3322);color:var(--ok)}.chip.n{background:light-dark(#eef2f8,#1a2b4c);color:var(--mute)}.chip.nx{background:var(--gg);color:#2a1d04}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.facts div{background:light-dark(#f6f8fc,#0c1a33);border-radius:14px;padding:12px}.facts small{display:block;color:var(--mute);font-size:12.5px}.facts b{font-size:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.facts div{background:light-dark(#f6f8fc,#0c1a33);border-radius:14px;padding:12px}#nxM{font-size:14.5px;white-space:normal;line-height:1.4}.facts small{display:block;color:var(--mute);font-size:12.5px}.facts b{font-size:16px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.acts .btn{padding:0 12px;white-space:nowrap}
 @media(max-width:420px){.lb .amt{font-size:21px}.lb{gap:12px}.ring{width:84px;height:84px}.top a{display:none}.top button{margin-left:auto}}
-</style>
-    <div class="grid">
-      <div>
-        <div class="loans" id="loans" role="group" aria-label="Pinjaman aktif"></div>
-        <section class="card next" aria-live="polite">
-          <div class="ttl"><h2>Angsuran berikutnya</h2><span id="nxK"></span></div>
-          <div class="big num" id="nxA"></div>
-          <div class="due"><span id="nxD"></span><span class="chip d" id="nxC"></span></div>
-          <div class="facts">
-            <div><small>Cara bayar</small><b id="nxM"></b></div>
-            <div><small>Sisa kewajiban</small><b class="num" id="nxS"></b></div>
-          </div>
-          <div class="acts"><a class="btn wa" id="waA" target="_blank" rel="noopener">Tanya admin</a><button class="btn ghost" id="howB" type="button">Cara bayar</button></div>
-        </section>
-      </div>
-
-<style>
 .tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border-radius:16px;background:light-dark(#eef2f8,#0c1a33);border:1px solid var(--line)}
 .tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:12px;background:linear-gradient(180deg,#1b3a80,var(--navy));box-shadow:0 6px 14px -6px rgba(11,29,69,.7);transform:translateX(calc(var(--i,0)*100%));transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .tabs button{position:relative;z-index:1;border:0;background:none;min-height:44px;font:700 15px "Plus Jakarta Sans",sans-serif;color:var(--mute);cursor:pointer}.tabs button[aria-selected=true]{color:#fff}
-.sched{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}.sched th,.sched td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:left}.sched th{font-size:12.5px;color:var(--mute);font-weight:600}.sched td:nth-child(3),.sched th:nth-child(3){text-align:right}
-.sched tr.done td{color:var(--mute)}.sched tr.cur td{background:light-dark(#fffaeb,#2a2208);font-weight:700}
+.sched{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}.sched th,.sched td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:left}.sched th{font-size:12.5px;color:var(--mute);font-weight:600}.sched td:nth-child(n+2),.sched th:nth-child(n+2){text-align:right}
+.sched tr:first-child td{font-weight:700}
 .hist{list-style:none;margin:14px 0 0;padding:0}.hist li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dot{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#2c4e9a,#0a1838);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.dot svg{width:20px;height:20px}
 .hist .t{flex:1}.hist .t b{display:block}.hist .t small{color:var(--mute);font-size:13px}.hist .a{font-weight:800;text-align:right}.hist .a small{display:block;font-weight:600;color:var(--ok);font-size:12.5px}
+.hist li.awal .dot{background:light-dark(#eef2f8,#1a2b4c)}
 .sum{display:flex;justify-content:space-between;margin-top:14px;font-weight:700}
+.note{margin-top:12px;font-size:13.5px;color:var(--mute)}
 .docs{display:grid;gap:10px;margin-top:14px}.doc{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px}.doc .t{flex:1}.doc .t small{display:block;color:var(--mute);font-size:13px}
 .doc button{border:0;border-radius:12px;min-height:42px;padding:0 14px;font:700 14px "Plus Jakarta Sans",sans-serif;background:light-dark(#eef2f8,#1a2b4c);color:var(--navyt);cursor:pointer}
-@media(max-width:480px){.sched{font-size:13.5px}.sched th,.sched td{padding:10px 3px}.sched .chip{font-size:11.5px;padding:4px 8px}}
-</style>
-      <div>
-        <section class="card">
-          <div class="tabs" role="tablist" id="tabs"><button role="tab" aria-selected="true" data-t="0">Jadwal</button><button role="tab" aria-selected="false" data-t="1">Riwayat</button><button role="tab" aria-selected="false" data-t="2">Dokumen</button></div>
-          <div id="t0"></div><div id="t1" hidden></div><div id="t2" hidden></div>
-        </section>
-
-<style>
-.steps{list-style:none;margin:14px 0 0;padding:0;position:relative}.steps::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:2px;background:var(--line)}
-.steps li{position:relative;display:flex;gap:14px;padding:8px 0}.steps i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:var(--card);border:2px solid var(--line);color:var(--mute);z-index:1}
-.steps li.ok i{background:var(--gg);border-color:transparent;color:#2a1d04}.steps li.now i{border-color:var(--gold);color:var(--goldt)}
-.steps b{display:block}.steps small{color:var(--mute);font-size:13px}
+@media(max-width:480px){.sched{font-size:13.5px}.sched th,.sched td{padding:10px 3px}}
 .help{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px}.help p{flex:1 1 220px;color:var(--mute)}
-</style>
-        <section class="card" style="margin-top:20px">
-          <div class="ttl"><h2>Pengajuan terbaru</h2><span>Dana tunai · Rp3.000.000 · 12 bulan</span></div>
-          <ol class="steps" id="steps"></ol>
-        </section>
-        <section class="card help">
-          <p>Data diri berubah, atau ada angsuran yang belum tercatat? Hubungi admin dengan menyebut nomor nasabah Anda.</p>
-          <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/62811295886?text=Halo%20admin%20CSF%2C%20saya%20nasabah%20CSF-0457.">Chat admin WhatsApp</a>
-        </section>
-      </div>
-    </div>
-  </div>
-</main>
-
-<style>
 .mod{position:fixed;inset:0;z-index:50;background:rgba(4,12,32,.6);display:grid;place-items:end center;padding:16px}
 .mod .box{width:min(560px,100%);max-height:86dvh;overflow:auto;background:var(--card);border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:up .35s cubic-bezier(.2,.7,.2,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(min-width:700px){.mod{place-items:center}}
 .mod h3{font-size:21px}.mod dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:16px 0}.mod dt{color:var(--mute)}.mod dd{margin:0;font-weight:700;text-align:right}
 .mod p{color:var(--mute);font-size:14.5px;margin-top:8px}
+.kosong{padding:28px 10px;text-align:center;color:var(--mute)}
 </style>
+<main id="app" hidden>
+  <header class="top"><div class="in">
+    <svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>
+    <div><b>CENTRAL SAKTI FINANCE</b><small>Portal Nasabah</small></div>
+    <a href="./">Website</a><button class="keluar" type="button">Keluar</button>
+  </div></header>
+  <div class="demo" id="demoBar" hidden>Contoh tampilan · semua nama dan angka di halaman ini fiktif</div>
+  <div class="wrap">
+    <div class="hi"><h1 id="sapa"></h1><p id="sub"></p></div>
+    <div class="grid">
+      <div>
+        <div class="loans" id="loans" role="group" aria-label="Pinjaman Anda"></div>
+        <section class="card next" aria-live="polite">
+          <div class="ttl"><h2 id="nxT">Angsuran berikutnya</h2><span id="nxK"></span></div>
+          <div class="big num" id="nxA"></div>
+          <div class="due"><span id="nxD"></span><span class="chip d" id="nxC"></span></div>
+          <div class="facts">
+            <div><small id="nxML">Pokok + bunga</small><b class="num" id="nxM"></b></div>
+            <div><small>Sisa pokok</small><b class="num" id="nxS"></b></div>
+          </div>
+          <div class="acts"><a class="btn wa" id="waA" target="_blank" rel="noopener">Tanya admin</a><button class="btn ghost" id="howB" type="button">Cara bayar</button></div>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <div class="tabs" role="tablist" id="tabs"><button role="tab" aria-selected="true" data-t="0">Jadwal</button><button role="tab" aria-selected="false" data-t="1">Riwayat</button><button role="tab" aria-selected="false" data-t="2">Dokumen</button></div>
+          <div id="t0"></div><div id="t1" hidden></div><div id="t2" hidden></div>
+        </section>
+        <section class="card help">
+          <p>Potongan bulan ini belum tercatat, atau ada angka yang tidak sesuai? Hubungi admin dengan menyebut nomor pinjaman Anda.</p>
+          <a class="btn wa" target="_blank" rel="noopener" id="waB">Chat admin WhatsApp</a>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
 <div class="mod" id="mod" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div class="box"><h3 id="mT"></h3><div id="mB"></div><button class="btn w" id="mX" type="button" style="margin-top:14px">Tutup</button></div></div>
 
+<script src="js/csf.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
-const up=n=>Math.ceil(n/1000)*1000;
-const pct=n=>(+n).toLocaleString('id-ID',{maximumFractionDigits:2})+'%';
-const t0=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
-const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const fmt=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
-const mon=d=>d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-function plan(P,n,r,mode){const rows=[];const pp=P/n;
-  if(mode==='flat'){const a=up((P+P*r*n)/n);for(let k=1;k<=n;k++)rows.push({k,sisa:P-pp*(k-1),pokok:pp,bunga:a-pp,a})}
-  else for(let k=1;k<=n;k++){const s=P-pp*(k-1),b=s*r;rows.push({k,sisa:s,pokok:pp,bunga:b,a:Math.round(pp+b)})}
-  return rows}
-/* contoh data nasabah (fiktif) */
-const LOANS=[
-  {id:'KB-0112',prod:'KDS Motor Honda',unit:'Honda Vario 125 · AD 4521 XY',P:19848000,n:23,r:1.2,mode:'flat',paid:7,nextIn:6,bayar:'Potong gaji',bpkb:'BPKB Vario 125 atas nama Anda, diserahkan setelah lunas'},
-  {id:'KB-0098',prod:'Dana Tunai BPKB',unit:'Jaminan BPKB Honda BeAT 2019 · AD 2210 QB',P:5000000,n:12,r:3,mode:'menurun',paid:3,nextIn:14,bayar:'Kasir cabang YOS',bpkb:'BPKB BeAT 2019 disimpan di brankas cabang YOS'}
-].map(L=>{const start=add(t0,L.nextIn-(L.paid+1)*30),rows=plan(L.P,L.n,L.r/100,L.mode).map(x=>({...x,due:add(start,30*x.k)}));
-  return {...L,start,rows,next:rows[L.paid],sisaPokok:L.P-(L.P/L.n)*L.paid,sisaBayar:rows.slice(L.paid).reduce((s,x)=>s+x.a,0),lunas:rows[L.n-1].due}});
-let cur=0,tab=0;
+const C=window.CSF, $=id=>document.getElementById(id), rp=C.rp;
+const DEMO=new URLSearchParams(location.search).has('contoh');
+const KEY='csf-portal-token';
+let TOKEN=null, HP='', DATA=null, cur=0, tab=0, tunggu=0;
+try{TOKEN=sessionStorage.getItem(KEY)}catch(_){}
+const wa=t=>`https://wa.me/${C.WA}?text=`+encodeURIComponent(t);
+const PANELS=['step1','step2','daftar','tunggu'];
+function panel(id){$('gerbang').hidden=false;$('app').hidden=true;PANELS.forEach(p=>$(p).hidden=p!==id);scrollTo(0,0)}
+function busy(b,on,txt){b.disabled=on;if(txt)b.textContent=txt}
 
-function ring(done,n){const r=44,c=2*Math.PI*r,f=done/n;
+/* ===== data contoh (fiktif), bentuknya sama dengan data asli ===== */
+function contoh(){
+  const n=C.kini(),s=k=>C.ymStr(C.addM(n,k));
+  const A={kode:'KB 0112',produk:'kds',jaminan:'BPKB Honda Vario 125 · AD 4521 XY, diserahkan setelah lunas',tgl_pinjam:s(-8).slice(0,8)+'12',pokok_awal:19848000,tenor:23,metode:'flat',bunga_persen:1.2,bunga_bulanan:239043,pokok_bulanan:862957,cicilan:1102000,admin_bulanan:0,status:'aktif',posisi_per:s(-8),sisa_pokok_awal:19848000,bayar:[]};
+  for(let k=-7;k<0;k++)A.bayar.push({periode:s(k),jenis:'angsuran',pokok:862957,bunga:239043,admin:0,denda:0,cara:'potong_gaji'});
+  const B={kode:'KB 0098',produk:'dana_tunai',jaminan:'BPKB Honda BeAT 2019 · AD 2210 QB, disimpan di brankas cabang YOS',tgl_pinjam:s(-4).slice(0,8)+'03',pokok_awal:5000000,tenor:12,metode:'menurun',bunga_persen:3,bunga_bulanan:null,pokok_bulanan:416667,cicilan:null,admin_bulanan:0,status:'aktif',posisi_per:s(-4),sisa_pokok_awal:5000000,bayar:[]};
+  let sisa=5000000;for(let k=-3;k<0;k++){B.bayar.push({periode:s(k),jenis:'angsuran',pokok:416667,bunga:Math.round(sisa*.03),admin:0,denda:0,cara:'kasir'});sisa-=416667}
+  return {status:'aktif',hp:'6281234567890',karyawan:{nama:'Budi Santoso',cabang:'YOS'},pinjaman:[A,B]};
+}
+
+/* ===== tampilan pinjaman ===== */
+function ring(f,top,bottom){const r=44,c=2*Math.PI*r;
   return `<svg class="ring" viewBox="0 0 104 104" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#FFBC05"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs>
   <circle cx="52" cy="52" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/>
   <circle cx="52" cy="52" r="${r}" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 52 52)"/>
-  <text x="52" y="50" text-anchor="middle" fill="#fff" font-size="21" font-weight="800">${done}/${n}</text><text x="52" y="68" text-anchor="middle" fill="#c6d0e4" font-size="11" font-weight="600">lunas</text></svg>`}
-function renderLoans(){$('loans').innerHTML=LOANS.map((L,i)=>`<button class="loan" type="button" data-i="${i}" aria-pressed="${i===cur}"><div class="kawung" aria-hidden="true"></div>
-  <div class="lt"><span><b>${L.prod}</b>${L.unit}</span><span class="num">${L.id}</span></div>
-  <div class="lb">${ring(L.paid,L.n)}<div><small>Sisa pokok</small><span class="amt num">${rp(L.sisaPokok)}</span><div class="end">Perkiraan lunas ${fmt(L.lunas)}</div></div></div></button>`).join('')}
-function renderNext(){const L=LOANS[cur],x=L.next,days=Math.round((x.due-t0)/864e5);
-  $('nxK').textContent=`Ke-${x.k} dari ${L.n}`;$('nxA').textContent=rp(x.a);$('nxD').textContent='Jatuh tempo '+fmt(x.due);
-  $('nxC').textContent=days>0?`${days} hari lagi`:days===0?'Hari ini':'Lewat jatuh tempo';$('nxM').textContent=L.bayar;$('nxS').textContent=rp(L.sisaBayar);
-  $('waA').href='https://wa.me/62811295886?text='+encodeURIComponent(`Halo admin CSF, saya Budi Santoso (CSF-0457), mau tanya angsuran ke-${x.k} kontrak ${L.id}.`)}
+  <text x="52" y="50" text-anchor="middle" fill="#fff" font-size="21" font-weight="800">${top}</text><text x="52" y="68" text-anchor="middle" fill="#c6d0e4" font-size="11" font-weight="600">${bottom}</text></svg>`}
+let L=[];
+function renderLoans(){
+  $('loans').classList.toggle('satu',L.length===1);
+  $('loans').innerHTML=L.map((x,i)=>{const p=x.p,h=x.h;
+    const r=h.angsuranKe!=null?ring(h.angsuranKe/p.tenor,`${h.angsuranKe}/${p.tenor}`,'angsuran'):ring(h.progres,Math.round(h.progres*100)+'%','terbayar');
+    const end=h.lunas?'Sudah lunas':h.lunasPada?'Perkiraan lunas '+C.bulan(h.lunasPada):'Jadwal belum lengkap, tanya admin';
+    return `<button class="loan${h.lunas?' selesai':''}" type="button" data-i="${i}" aria-pressed="${i===cur}"><div class="kawung" aria-hidden="true"></div>
+    <div class="lt"><span><b>${C.esc(C.PRODUK[p.produk]||'Pinjaman')}</b>Sejak ${C.tgl(p.tgl_pinjam)}</span><span class="num">${C.esc(p.kode||'')}</span></div>
+    <div class="lb">${r}<div><small>Sisa pokok</small><span class="amt num">${rp(h.sisa)}</span><div class="end">${end}</div></div></div></button>`}).join('')}
+function caraTerakhir(h){const b=h.bayar[h.bayar.length-1];return b&&b.cara}
+function renderNext(){const x=L[cur],p=x.p,h=x.h,n=h.next;
+  $('waA').href=wa(`Halo admin CSF, saya ${DATA.karyawan.nama}, mau tanya pinjaman ${p.kode||''}.`);
+  if(h.lunas){$('nxT').textContent='Pinjaman ini sudah lunas';$('nxK').textContent='';$('nxA').textContent=rp(0);$('nxD').textContent='Terima kasih, tidak ada angsuran lagi.';$('nxC').hidden=true;$('nxML').textContent='Total pokok';$('nxM').textContent=rp(h.P);$('nxS').textContent=rp(0);return}
+  $('nxC').hidden=false;$('nxT').textContent='Angsuran berikutnya';
+  if(!n){$('nxK').textContent='';$('nxA').textContent='–';$('nxD').textContent=h.alasan+'. Admin akan melengkapi.';$('nxC').textContent='Belum lengkap';$('nxML').textContent='Cicilan';$('nxM').textContent=p.cicilan?rp(+p.cicilan):'–';$('nxS').textContent=rp(h.sisa);return}
+  const now=C.kini(),d=C.selisihBulan(now,C.ym(n.periode));
+  $('nxK').textContent=h.angsuranKe!=null?`Ke-${h.angsuranKe+1} dari ${p.tenor}`:'';
+  $('nxA').textContent=rp(n.total);
+  const cara=caraTerakhir(h);
+  $('nxD').textContent=C.bulan(n.periode)+(cara==='potong_gaji'?' · dipotong dari gaji (GreatDay)':cara==='kasir'?' · bayar di kasir':'');
+  $('nxC').textContent=d<0?'Belum tercatat':d===0?'Bulan ini':d===1?'Bulan depan':`${d} bulan lagi`;
+  $('nxML').textContent='Rincian';
+  $('nxM').innerHTML='Pokok '+rp(n.pokok)+'<br>Bunga '+rp(n.bunga)+(n.admin?'<br>Admin '+rp(n.admin):'');
+  $('nxS').textContent=rp(h.sisa)}
 const ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFBC05"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#0b1d45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function renderTabs(){const L=LOANS[cur];
-  $('t0').innerHTML=`<table class="sched"><thead><tr><th>Ke-</th><th>Jatuh tempo</th><th>Angsuran</th><th>Status</th></tr></thead><tbody>`+L.rows.map(x=>{const st=x.k<=L.paid?'done':x.k===L.paid+1?'cur':'';
-    return `<tr class="${st}"><td>${x.k}</td><td class="num">${fmt(x.due)}</td><td class="num">${rp(x.a)}</td><td>${st==='done'?'<span class="chip ok">Lunas</span>':st==='cur'?'<span class="chip nx">Berikutnya</span>':'<span class="chip n">Belum</span>'}</td></tr>`}).join('')+`</tbody></table>
-    <p style="margin-top:12px;font-size:13.5px;color:var(--mute)">Pokok ${rp(L.P)} · ${L.n} bulan · bunga ${pct(L.r)} ${L.mode==='flat'?'flat':'menurun dari sisa pokok, tiap 30 hari'} per bulan.</p>`;
-  const H=L.rows.slice(0,L.paid).reverse();
-  $('t1').innerHTML='<ul class="hist">'+H.map(x=>{const d=add(x.due,-(x.k%3));return `<li><span class="dot">${ICON}</span><div class="t"><b>Angsuran ke-${x.k}</b><small>${fmt(d)} · ${L.bayar==='Potong gaji'?'Potong gaji '+mon(d):L.bayar} · KWT-${L.id.slice(3)}-${String(x.k).padStart(2,'0')}</small></div><div class="a num">${rp(x.a)}<small>Diterima</small></div></li>`}).join('')+'</ul>'+
-    `<div class="sum"><span>Total sudah dibayar</span><span class="num">${rp(H.reduce((s,x)=>s+x.a,0))}</span></div>`;
+function renderTabs(){const x=L[cur],p=x.p,h=x.h;
+  $('t0').innerHTML=h.lunas?'<p class="kosong">Pinjaman ini sudah lunas.</p>':h.alasan&&!h.rows.length?`<p class="kosong">${C.esc(h.alasan)}. Admin akan melengkapi jadwalnya.</p>`:
+    `<table class="sched"><thead><tr><th>Bulan</th><th>Angsuran</th><th>Sisa pokok</th></tr></thead><tbody>`+h.rows.map(r=>`<tr><td>${C.bln(r.periode)}</td><td class="num">${rp(r.total)}</td><td class="num">${rp(r.sisa)}</td></tr>`).join('')+`</tbody></table>
+    <p class="note">Perkiraan dari syarat pinjaman Anda: pokok ${rp(h.P)}${p.tenor?' · '+p.tenor+' bulan':''} · ${C.esc(C.bungaLabel(p))}. Angka resmi mengikuti potongan tiap bulan.</p>`;
+  const H=h.bayar.slice().reverse();
+  $('t1').innerHTML='<ul class="hist">'+H.map(b=>{const t=+b.pokok+ +b.bunga+ +b.admin+ +b.denda;return `<li><span class="dot">${ICON}</span><div class="t"><b>${C.bulan(b.periode)} · ${C.JENIS[b.jenis]||b.jenis}</b><small>${b.cara?C.CARA[b.cara]:''}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small></div><div class="a num">${rp(t)}<small>Pokok ${rp(+b.pokok)}</small></div></li>`}).join('')+
+    (h.pokokSebelum>0?`<li class="awal"><span class="dot"></span><div class="t"><b>Sebelum ${C.bulan(C.ymStr(C.addM(C.ym(p.posisi_per),1)))}</b><small>Ringkasan dari rekap admin</small></div><div class="a num">${rp(h.pokokSebelum)}<small>Pokok terbayar</small></div></li>`:'')+'</ul>'+
+    `<div class="sum"><span>Total pokok sudah dibayar</span><span class="num">${rp(Math.max(0,h.pokokTerbayar))}</span></div>`;
   $('t2').innerHTML=`<div class="docs">
-    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Akad pinjaman ${L.id}</b><small>Ditandatangani ${fmt(L.start)} · bermeterai</small></div><button type="button" data-doc="akad">Lihat</button></div>
-    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Status BPKB</b><small>${L.bpkb}</small></div><button type="button" data-doc="bpkb">Detail</button></div>
-    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Kartu angsuran</b><small>Jadwal ${L.n} bulan, diperbarui setiap pembayaran</small></div><button type="button" data-doc="kartu">Lihat</button></div></div>`}
+    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Ringkasan pinjaman ${C.esc(p.kode||'')}</b><small>Pokok, tenor, bunga, dan cara bayar</small></div><button type="button" data-doc="akad">Lihat</button></div>
+    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Jaminan</b><small>${C.esc(p.jaminan||'Tanpa jaminan')}</small></div></div>
+    <div class="doc"><span class="dot">${ICON}</span><div class="t"><b>Kartu angsuran</b><small>Posisi pinjaman hari ini</small></div><button type="button" data-doc="kartu">Lihat</button></div></div>`}
 function setTab(i){tab=i;$('tabs').style.setProperty('--i',i);$('tabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));[0,1,2].forEach(j=>$('t'+j).hidden=j!==i)}
 function renderAll(){renderLoans();renderNext();renderTabs();setTab(tab)}
+function tampil(d){DATA=d;
+  L=(d.pinjaman||[]).map(p=>({p,h:C.hitung(p)})).sort((a,b)=>(a.h.lunas-b.h.lunas));
+  cur=0;$('gerbang').hidden=true;$('app').hidden=false;$('demoBar').hidden=!DEMO;
+  $('sapa').textContent='Halo, '+C.judul(d.karyawan.nama);
+  const aktif=L.filter(x=>!x.h.lunas).length;
+  $('sub').textContent=[d.karyawan.cabang?'Cabang '+d.karyawan.cabang:null,aktif?aktif+' pinjaman berjalan':'Semua pinjaman lunas'].filter(Boolean).join(' · ');
+  $('waB').href=wa(`Halo admin CSF, saya ${d.karyawan.nama}, mau tanya pinjaman saya.`);
+  if(!L.length){$('loans').innerHTML='<p class="kosong">Belum ada pinjaman yang tercatat.</p>';return}
+  renderAll();scrollTo(0,0)}
 $('loans').onclick=e=>{const b=e.target.closest('.loan');if(!b)return;cur=+b.dataset.i;renderAll()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.t)};
-
-const STEPS=[['Diajukan',-9,1],['Verifikasi dokumen',-7,1],['Disetujui direksi',-2,1],['Akad di cabang YOS','Menunggu jadwal, admin akan menghubungi Anda',0],['Dana dicairkan','Setelah akad ditandatangani',-1]];
-$('steps').innerHTML=STEPS.map(([t,d,s],i)=>`<li class="${s===1?'ok':s===0?'now':''}"><i>${s===1?'✓':i+1}</i><div><b>${t}</b><small>${typeof d==='number'?fmt(add(t0,d)):d}</small></div></li>`).join('');
-
 function modal(t,html){$('mT').textContent=t;$('mB').innerHTML=html;$('mod').hidden=false;$('mX').focus()}
 $('mX').onclick=()=>$('mod').hidden=true;$('mod').onclick=e=>{if(e.target.id==='mod')$('mod').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('mod').hidden=true});
-$('t2').onclick=e=>{const b=e.target.closest('button[data-doc]');if(!b)return;const L=LOANS[cur],k=b.dataset.doc;
-  if(k==='akad')modal('Akad pinjaman '+L.id,`<dl><dt>Produk</dt><dd>${L.prod}</dd><dt>Objek</dt><dd>${L.unit}</dd><dt>Pokok pinjaman</dt><dd class="num">${rp(L.P)}</dd><dt>Tenor</dt><dd>${L.n} bulan</dd><dt>Bunga</dt><dd>${pct(L.r)} ${L.mode}</dd><dt>Angsuran pertama</dt><dd class="num">${rp(L.rows[0].a)}</dd><dt>Cara bayar</dt><dd>${L.bayar}</dd><dt>Tanggal akad</dt><dd>${fmt(L.start)}</dd></dl><p>Di versi asli, file akad bermeterai bisa diunduh sebagai PDF.</p>`);
-  else if(k==='bpkb')modal('Status BPKB',`<p style="font-size:16px;color:var(--ink)">${L.bpkb}.</p><p>BPKB dikembalikan paling lambat 7 hari kerja setelah pelunasan, diambil langsung di cabang dengan membawa KTP asli.</p>`);
-  else modal('Kartu angsuran '+L.id,`<dl><dt>Sudah dibayar</dt><dd>${L.paid} dari ${L.n} kali</dd><dt>Sisa pokok</dt><dd class="num">${rp(L.sisaPokok)}</dd><dt>Sisa kewajiban</dt><dd class="num">${rp(L.sisaBayar)}</dd><dt>Perkiraan lunas</dt><dd>${fmt(L.lunas)}</dd></dl><p>Rincian per bulan ada di tab Jadwal.</p>`)};
-$('howB').onclick=()=>{const L=LOANS[cur];modal('Cara bayar angsuran',L.bayar==='Potong gaji'?`<p style="font-size:16px;color:var(--ink)">Angsuran ${L.id} dipotong otomatis dari gaji bulanan Anda sesuai akad.</p><p>Kalau gaji tidak cukup, sisa angsuran dibayar tunai ke kasir cabang. Bunga tetap berjalan atas sisa pokok.</p>`:`<p style="font-size:16px;color:var(--ink)">Bayar di kasir cabang YOS atau transfer ke rekening resmi Central Sakti Finance yang tertera di akad.</p><p>Simpan kwitansi. Pembayaran tercatat di portal ini setelah dikonfirmasi admin.</p>`)};
+$('t2').onclick=e=>{const b=e.target.closest('button[data-doc]');if(!b)return;const {p,h}=L[cur];
+  if(b.dataset.doc==='akad')modal('Ringkasan pinjaman '+(p.kode||''),`<dl><dt>Produk</dt><dd>${C.esc(C.PRODUK[p.produk]||'Pinjaman')}</dd><dt>Tanggal pinjam</dt><dd>${C.tgl(p.tgl_pinjam)}</dd><dt>Pokok pinjaman</dt><dd class="num">${rp(h.P)}</dd><dt>Tenor</dt><dd>${p.tenor?p.tenor+' bulan':'–'}</dd><dt>Bunga</dt><dd>${C.esc(C.bungaLabel(p))}</dd><dt>Cicilan normal</dt><dd class="num">${p.cicilan?rp(+p.cicilan):'–'}</dd>${+p.admin_bulanan?`<dt>Biaya admin</dt><dd class="num">${rp(+p.admin_bulanan)}/bulan</dd>`:''}<dt>Jaminan</dt><dd>${C.esc(p.jaminan||'–')}</dd></dl><p>Syarat pinjaman sesuai kesepakatan dengan Central Sakti Finance.</p>`);
+  else modal('Kartu angsuran '+(p.kode||''),`<dl><dt>Pokok sudah dibayar</dt><dd class="num">${rp(Math.max(0,h.pokokTerbayar))}</dd><dt>Sisa pokok</dt><dd class="num">${rp(h.sisa)}</dd><dt>Sisa angsuran</dt><dd>${h.lunas?'0':h.sisaAngsuran!=null?'±'+h.sisaAngsuran+' kali':'–'}</dd><dt>Perkiraan lunas</dt><dd>${h.lunas?'Lunas':h.lunasPada?C.bulan(h.lunasPada):'–'}</dd></dl><p>Rincian per bulan ada di tab Jadwal.</p>`)};
+$('howB').onclick=()=>{const {h}=L[cur],c=caraTerakhir(h);modal('Cara bayar angsuran',c==='kasir'?`<p style="font-size:16px;color:var(--ink)">Bayar di kasir cabang, lalu simpan kwitansinya.</p><p>Pembayaran muncul di portal setelah dicatat admin.</p>`:`<p style="font-size:16px;color:var(--ink)">Angsuran dipotong dari gaji lewat GreatDay.</p><p>Kalau bulan ini tidak terpotong, terpotong sebagian, atau angkanya berbeda, hubungi admin. Potongan muncul di portal setelah dicatat admin.</p>`)};
 
-/* masuk (simulasi OTP) */
+/* ===== masuk: OTP WhatsApp ===== */
 const boxes=[...$('otp').querySelectorAll('input')];
-boxes.forEach((b,i)=>{b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'').slice(-1);if(b.value&&boxes[i+1])boxes[i+1].focus()});b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus()})});
-$('step1').addEventListener('submit',e=>{e.preventDefault();const hp=$('hp').value.replace(/\D/g,'');
-  if(!/^(08|628)\d{7,12}$/.test(hp)){$('e1').textContent='Nomor WhatsApp diawali 08, 9–14 digit.';return}
-  $('e1').textContent='';$('step1').hidden=true;$('step2').hidden=false;boxes[0].focus()});
-$('step2').addEventListener('submit',e=>{e.preventDefault();const code=boxes.map(b=>b.value).join('');
-  if(code!=='123456'){$('e2').textContent='Kode salah. Mode contoh: 123456.';return}
-  try{sessionStorage.setItem('csf-demo','1')}catch(_){}show()});
-$('out').onclick=()=>{try{sessionStorage.removeItem('csf-demo')}catch(_){}$('app').hidden=true;$('login').hidden=false;$('step2').hidden=true;$('step1').hidden=false;boxes.forEach(b=>b.value='');scrollTo(0,0)};
-function show(){$('login').hidden=true;$('app').hidden=false;renderAll();scrollTo(0,0)}
-let ok=false;try{ok=sessionStorage.getItem('csf-demo')==='1'}catch(_){}
-if(ok)show();
+boxes.forEach((b,i)=>{b.addEventListener('input',()=>{const v=b.value.replace(/\D/g,'');if(v.length>1){v.slice(0,6).split('').forEach((c,j)=>{if(boxes[j])boxes[j].value=c});boxes[Math.min(5,v.length-1)].focus();return}b.value=v;if(v&&boxes[i+1])boxes[i+1].focus()});b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus()})});
+function normal(v){let d=v.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d}
+function hitungUlang(){clearInterval(tunggu);let t=60;$('ulang').disabled=true;$('ulang').textContent='Kirim ulang (60)';tunggu=setInterval(()=>{t--;if(t<=0){clearInterval(tunggu);$('ulang').disabled=false;$('ulang').textContent='Kirim ulang'}else $('ulang').textContent=`Kirim ulang (${t})`},1000)}
+async function kirim(){const b=$('b1');
+  if(DEMO){panel('step2');$('h2').innerHTML='Mode contoh: kode <b>123456</b>.';boxes[0].focus();return true}
+  busy(b,true,'Mengirim…');$('e1').textContent='';
+  try{const r=await fetch(C.URL+'/functions/v1/portal-otp',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.KEY},body:JSON.stringify({hp:HP})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){if(j.kode==='otp_belum_aktif'){$('e1').innerHTML='Pengiriman kode lewat WhatsApp belum diaktifkan. <a href="'+wa('Halo admin CSF, saya mau masuk Portal Nasabah.')+'" target="_blank" rel="noopener">Hubungi admin</a>.'}else $('e1').textContent=j.pesan||'Kode belum terkirim. Coba lagi.';panel('step1');return false}
+    panel('step2');$('h2').textContent='Kode dikirim ke WhatsApp '+HP.replace(/^62/,'0')+'. Berlaku 5 menit.';boxes.forEach(x=>x.value='');boxes[0].focus();hitungUlang();return true}
+  catch(_){$('e1').textContent='Tidak tersambung ke server. Periksa internet Anda.';return false}
+  finally{busy(b,false,'Kirim kode lewat WhatsApp')}}
+$('step1').addEventListener('submit',e=>{e.preventDefault();HP=normal($('hp').value);
+  if(!/^628\d{7,12}$/.test(HP)){$('e1').textContent='Nomor WhatsApp diawali 08, 10–13 angka.';return}kirim()});
+$('ulang').onclick=()=>{$('e2').textContent='';kirim()};
+$('ganti').onclick=()=>{panel('step1');$('hp').focus()};
+$('step2').addEventListener('submit',async e=>{e.preventDefault();const code=boxes.map(b=>b.value).join('');
+  if(!/^\d{6}$/.test(code)){$('e2').textContent='Masukkan 6 angka kode.';return}
+  if(DEMO){if(code!=='123456'){$('e2').textContent='Kode salah. Mode contoh: 123456.';return}tampil(contoh());return}
+  const b=$('b2');busy(b,true,'Memeriksa…');$('e2').textContent='';
+  try{const j=await C.api('/rest/v1/rpc/portal_otp_verifikasi',{method:'POST',body:{p_hp:HP,p_kode:code}});
+    if(!j.ok){$('e2').textContent=j.pesan;boxes.forEach(x=>x.value='');boxes[0].focus();return}
+    TOKEN=j.token;try{sessionStorage.setItem(KEY,TOKEN)}catch(_){}await muat()}
+  catch(err){$('e2').textContent=err.message}
+  finally{busy(b,false,'Masuk')}});
+
+async function muat(){
+  let d;try{d=await C.api('/rest/v1/rpc/portal_data',{method:'POST',body:{p_token:TOKEN}})}catch(err){panel('step1');$('e1').textContent=err.message;return}
+  HP=d.hp||HP;
+  if(d.status==='sesi_habis'){keluar(true);return}
+  if(d.status==='belum_daftar'){panel('daftar');$('dHp').textContent=HP.replace(/^62/,'0');$('dTolak').hidden=!d.alasan_tolak;if(d.alasan_tolak)$('dTolak').textContent='Pendaftaran sebelumnya belum disetujui: '+d.alasan_tolak;$('dNama').focus();return}
+  if(d.status==='menunggu'){panel('tunggu');$('tNama').textContent=d.nama;$('tHp').textContent=HP.replace(/^62/,'0');$('tWa').href=wa(`Halo admin CSF, saya ${d.nama} sudah daftar Portal Nasabah dengan nomor ${HP.replace(/^62/,'0')}.`);return}
+  tampil(d)}
+$('daftar').addEventListener('submit',async e=>{e.preventDefault();const nama=$('dNama').value.trim();
+  if(nama.length<2){$('e3').textContent='Isi nama lengkap sesuai KTP.';return}
+  if(!$('dCab').value){$('e3').textContent='Pilih cabang tempat Anda bekerja.';return}
+  const b=$('b3');busy(b,true,'Mengirim…');$('e3').textContent='';
+  try{const j=await C.api('/rest/v1/rpc/portal_daftar',{method:'POST',body:{p_token:TOKEN,p_nama:nama,p_cabang:$('dCab').value,p_kode_kb:$('dKb').value,p_catatan:null}});
+    if(!j.ok){$('e3').textContent=j.pesan;return}await muat()}
+  catch(err){$('e3').textContent=err.message}finally{busy(b,false,'Kirim pendaftaran')}});
+$('tCek').onclick=()=>muat();
+async function keluar(habis){if(TOKEN&&!DEMO){try{await C.api('/rest/v1/rpc/portal_keluar',{method:'POST',body:{p_token:TOKEN}})}catch(_){}}
+  TOKEN=null;try{sessionStorage.removeItem(KEY)}catch(_){}boxes.forEach(b=>b.value='');panel('step1');if(habis===true)$('e1').textContent='Sesi sudah habis. Silakan masuk lagi.'}
+document.querySelectorAll('.keluar').forEach(b=>b.onclick=()=>keluar());
+
+if(DEMO){$('hp').value='0812 3456 7890';$('b1').textContent='Kirim kode (contoh)'}
+else if(TOKEN)muat();
 }
 </script>
 </body>
