@@ -107,6 +107,17 @@ h2.sec{font-size:18px;margin-top:22px}
 @media(max-width:760px){.list .row{grid-template-columns:1fr auto;row-gap:2px}.list .row.h{display:none}.list .row>:nth-child(1){grid-column:1}.list .row>:nth-child(2){grid-column:1}.list .row>:nth-child(5){grid-column:2;grid-row:1/3;text-align:right}.list .row>:nth-child(3),.list .row>:nth-child(4){display:none}.list .row>:nth-child(6){grid-column:1/-1}}
 .list{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px;box-shadow:var(--sh)}
 
+/* setoran bulanan */
+.setor{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px;padding-bottom:100px}
+.srow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
+.srow.done{background:#f6faf7}.srow.ubah{border-color:#f3d999;background:#fffaf0}
+.srow .sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.srow .sh small{display:block;color:var(--mute);font-size:12.5px}
+.srow select{margin-top:8px;min-height:44px;font-size:15px}
+.sx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.sx label{margin:0;font-size:12px;color:var(--mute)}.sx input{min-height:42px;font-size:15px;margin-top:4px;padding:0 10px}
+.setor-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -20px rgba(11,29,69,.4)}
+.setor-bar .btn{white-space:nowrap}.setor-bar .in{max-width:1180px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.hapus{border:0;background:none;color:var(--bad);font:700 12px "Plus Jakarta Sans",sans-serif;padding:4px 0 0;cursor:pointer;display:block}
+.prev{background:#eef3fb;border:1px solid #d3def0;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px;color:#2b3d63}
 /* modal */
 .mod{position:fixed;inset:0;z-index:60;background:rgba(4,12,32,.55);display:grid;place-items:end center;padding:12px}
 @media(min-width:700px){.mod{place-items:center}}
@@ -116,7 +127,7 @@ h2.sec{font-size:18px;margin-top:22px}
 .mod .act{display:flex;gap:8px;margin-top:16px}.mod .act .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:#0b1d45;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .daf{display:grid;gap:12px;margin-top:12px}
-@media print{.top,.nav,.lap-act,.back,.kon-f,#vCari,#vSemua,#vDaftar,.tiles,.cari,.hasil{display:none!important}body{background:#fff}.card,.kon{box-shadow:none;break-inside:avoid}.wrap{padding:0}details{display:block}details>*{display:block}}
+@media print{.top,.nav,.lap-act,.back,.kon-f,.hapus,#vCari,#vSetor,#vSemua,#vDaftar,.tiles,.cari,.hasil{display:none!important}body{background:#fff}.card,.kon{box-shadow:none;break-inside:avoid}.wrap{padding:0}details{display:block}details>*{display:block}}
 </style>
 </head>
 <body>
@@ -143,17 +154,26 @@ h2.sec{font-size:18px;margin-top:22px}
   </div></header>
   <nav class="nav"><div class="in">
     <button data-v="vCari" aria-current="true">Cari</button>
+    <button data-v="vSetor">Setoran bulanan</button>
     <button data-v="vSemua">Semua pinjaman</button>
     <button data-v="vDaftar">Pendaftaran<span class="badge" id="nDaf" hidden></span></button>
   </div></nav>
   <main class="wrap">
     <section id="vCari">
       <div class="tiles" id="tiles"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn gold sm" id="bBaru" type="button">+ Pinjaman baru</button></div>
       <div class="cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Ketik nama atau nomor KB…" autocomplete="off" aria-label="Cari nama karyawan"></div>
       <div class="hasil" id="hasil"></div>
     </section>
     <section id="vLaporan" hidden></section>
+    <section id="vSetor" hidden>
+      <h2>Setoran bulanan</h2>
+      <p style="color:var(--mute);margin-top:4px;font-size:15px">Isi sesudah potongan GreatDay keluar. Semua sudah terisi "Terpotong penuh"; ubah hanya yang dilewati, sebagian, atau bunga saja, lalu simpan sekali.</p>
+      <div class="filter" style="margin-top:12px"><input type="month" id="sPer" aria-label="Bulan setoran" style="width:auto;min-height:40px;border-radius:999px;font-size:14px"><select id="sCab" aria-label="Cabang"><option value="">Semua cabang</option></select></div>
+      <div class="setor" id="setorList"></div>
+      <div class="setor-bar"><div class="in"><div><small style="color:var(--mute);display:block;font-size:12.5px" id="sInfo"></small><b class="num" id="sTot" style="font-size:18px"></b></div><button class="btn gold" id="bSetor" type="button">Simpan</button></div></div>
+    </section>
     <section id="vSemua" hidden>
       <div class="filter" id="flt">
         <button data-f="aktif" aria-pressed="true">Berjalan</button><button data-f="cek" aria-pressed="false">Perlu dicek</button><button data-f="lunas" aria-pressed="false">Lunas</button><button data-f="semua" aria-pressed="false">Semua</button>
@@ -209,11 +229,11 @@ async function muat(){
   $('nDaf').hidden=!daf.length;$('nDaf').textContent=daf.length;
   const cabs=[...new Set(pin.map(p=>p.cabang).filter(Boolean))].sort();
   $('fCab').innerHTML='<option value="">Semua cabang</option>'+cabs.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="-">Tanpa cabang (KDS)</option>';
-  tiles();cari();semua();daftar();if(CUR)laporan(CUR,true)}
+  $('sCab').innerHTML=$('fCab').innerHTML;tiles();cari();semua();daftar();setor();if(CUR)laporan(CUR,true)}
 $('bSegar').onclick=async()=>{const b=$('bSegar');b.disabled=true;try{await muat();toast('Data terbaru sudah dimuat')}catch(e){toast(e.message)}finally{b.disabled=false}};
 
 /* ===== navigasi ===== */
-function lihat(v){['vCari','vLaporan','vSemua','vDaftar'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
+function lihat(v){['vCari','vSetor','vLaporan','vSemua','vDaftar'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;CUR=null;lihat(b.dataset.v);if(b.dataset.v==='vCari')$('q').focus()};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
@@ -245,7 +265,7 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   $('vLaporan').innerHTML=`<button class="back" type="button" id="bBack">← Kembali</button>
   <div class="lap-h"><div><h1>${esc(C.judul(k.nama_lengkap||k.nama))}</h1>
     <p>${[k.cabang?'Cabang '+esc(k.cabang):'Karyawan',k.nama_lengkap&&k.nama_lengkap.toUpperCase()!==k.nama?'Di rekap: '+esc(k.nama):null,k.hp?'Portal: '+esc(k.hp.replace(/^62/,'0')):'Belum terhubung ke portal',awal?'Pinjam pertama '+C.tgl(awal):null].filter(Boolean).join(' · ')}</p></div>
-    <div class="lap-act"><button class="btn ghost sm" id="bEditK" type="button">Ubah data karyawan</button><button class="btn gold sm" type="button" onclick="print()">Cetak / PDF</button></div></div>
+    <div class="lap-act"><button class="btn ghost sm" id="bBaruK" type="button">+ Pinjaman baru</button><button class="btn ghost sm" id="bEditK" type="button">Ubah data karyawan</button><button class="btn gold sm" type="button" onclick="print()">Cetak / PDF</button></div></div>
   <div class="ring4">
     <div class="tile dark"><small>Sisa pokok</small><b class="num">${rp(k.sisa)}</b><span>${k.aktif} pinjaman berjalan</span></div>
     <div class="tile"><small>Total pernah dipinjam</small><b class="num">${rp(tot)}</b><span>${k.pin.length} kontrak</span></div>
@@ -254,13 +274,15 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   </div>
   ${k.pin.map(kontrak).join('')}
   <p style="color:var(--mute);font-size:13px;margin-top:18px">Laporan dibuat ${C.tgl(new Date().toISOString())} oleh ${esc(DB.staf.nama)}. Sisa angsuran dan tanggal lunas adalah perkiraan dari syarat tiap kontrak.</p>`;
-  $('bBack').onclick=()=>{CUR=null;lihat('vCari')};$('bEditK').onclick=()=>ubahKaryawan(k);
+  $('bBack').onclick=()=>{CUR=null;lihat('vCari')};$('bEditK').onclick=()=>ubahKaryawan(k);$('bBaruK').onclick=()=>pinjamanBaru(k.id);
+  $('vLaporan').querySelectorAll('[data-hapus]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus catatan pembayaran ini? Sisa pokok akan dihitung ulang.'))return;b.disabled=true;try{await q('/rest/v1/pembayaran?id=eq.'+b.dataset.hapus,{method:'DELETE',prefer:'return=minimal'});await muat();toast('Catatan pembayaran dihapus')}catch(e){toast(e.message);b.disabled=false}});
   $('vLaporan').querySelectorAll('[data-aksi]').forEach(b=>b.onclick=()=>{const p=DB.pin.find(x=>x.id===b.dataset.p);({bayar:()=>catat(p),lewati:()=>catat(p,true),syarat:()=>ubahSyarat(p)})[b.dataset.aksi]()});
   if(!diam)lihat('vLaporan')}
 function kontrak(p){const h=p.h;
   const st=h.lunas?'<span class="chip ok">Lunas</span>':h.lewatTenor?'<span class="chip bad">Lewat tenor</span>':'<span class="chip gold">Berjalan</span>';
   const sejak=p.tgl_pinjam?`Sejak ${C.tgl(p.tgl_pinjam)}${h.jalan!=null?' · berjalan '+h.jalan+' bulan':''}`:'Tanggal pinjam belum diisi';
-  const riwayat=p.bayar.slice().reverse().map(b=>`<tr><td><b>${C.bln(b.periode)}</b><br><small style="color:var(--mute)">${C.JENIS[b.jenis]||b.jenis} · ${b.sumber==='rekap'?'dari rekap':esc(b.catatan||(b.cara?C.CARA[b.cara]:''))}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small></td><td class="r num">${rp(+b.pokok)}</td><td class="r num">${rp(+b.bunga)}</td><td class="r num hp">${rp(+b.admin+ +b.denda)}</td><td class="r num"><b>${rp(+b.pokok+ +b.bunga+ +b.admin+ +b.denda)}</b></td></tr>`).join('')+
+  const su=DB.staf&&DB.staf.role==='superadmin';
+  const riwayat=p.bayar.slice().reverse().map(b=>`<tr><td><b>${C.bln(b.periode)}</b>${su?`<button class="hapus" type="button" data-hapus="${b.id}">Hapus</button>`:''}<br><small style="color:var(--mute)">${C.JENIS[b.jenis]||b.jenis} · ${b.sumber==='rekap'?'dari rekap':esc(b.catatan||(b.cara?C.CARA[b.cara]:''))}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small></td><td class="r num">${rp(+b.pokok)}</td><td class="r num">${rp(+b.bunga)}</td><td class="r num hp">${rp(+b.admin+ +b.denda)}</td><td class="r num"><b>${rp(+b.pokok+ +b.bunga+ +b.admin+ +b.denda)}</b></td></tr>`).join('')+
     (h.pokokSebelum?`<tr class="awal"><td>Sebelum ${C.bln(C.ymStr(C.addM(C.ym(p.posisi_per),1)))}<br><small>ringkasan rekap</small></td><td class="r num">${rp(h.pokokSebelum)}</td><td class="r">–</td><td class="r hp">–</td><td class="r">–</td></tr>`:'');
   const proy=h.rows.length?`<details><summary>Perkiraan sisa angsuran (${h.rows.length} kali)</summary><div class="scroll"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Pokok</th><th class="r">Bunga</th><th class="r hp">Admin</th><th class="r">Angsuran</th><th class="r">Sisa</th></tr></thead><tbody>${h.rows.map(r=>`<tr><td>${C.bln(r.periode)}</td><td class="r num">${rp(r.pokok)}</td><td class="r num">${rp(r.bunga)}</td><td class="r num hp">${rp(r.admin)}</td><td class="r num"><b>${rp(r.total)}</b></td><td class="r num">${rp(r.sisa)}</td></tr>`).join('')}</tbody></table></div></details>`:'';
   return `<article class="card kon"><div class="kon-h"><div class="kawung" aria-hidden="true"></div><div><h3>${esc(p.kode||'Tanpa nomor KB')} · ${esc(C.PRODUK[p.produk]||'Pinjaman')}</h3><p>${sejak}</p></div>${st}</div>
@@ -375,6 +397,92 @@ $('daf').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)retu
   try{if(b.dataset.a==='setuju'){const kid=card.querySelector('.pk').value,k=DB.kar.find(x=>x.id===kid);if(!confirm(`Hubungkan nomor ini ke ${k.nama}? Orang ini akan bisa melihat semua pinjaman ${k.nama}.`))return;b.disabled=true;await q('/rest/v1/rpc/admin_setujui_pendaftaran',{method:'POST',body:{p_id:id,p_karyawan:kid}});toast('Pendaftaran disetujui')}
     else{const a=prompt('Alasan menolak (dikirim ke karyawan):','Data belum cocok dengan rekap.');if(a===null)return;b.disabled=true;await q('/rest/v1/rpc/admin_tolak_pendaftaran',{method:'POST',body:{p_id:id,p_alasan:a}});toast('Pendaftaran ditolak')}
     await muat()}catch(x){err.textContent=x.message;b.disabled=false}};
+
+
+/* ===== setoran bulanan (sekali isi untuk semua) ===== */
+let SPER=null;
+function bulanDefault(){const per=DB.pin.flatMap(p=>p.bayar).map(b=>b.periode).sort().pop();return (per?C.ymStr(C.addM(C.ym(per),1)):C.ymStr(C.kini())).slice(0,7)}
+function setor(){if(!SPER)SPER=bulanDefault();$('sPer').value=SPER;const cab=$('sCab').value,per=SPER+'-01';
+  const L=DB.pin.filter(p=>!p.h.lunas&&p.status!=='batal'&&(!cab||(cab==='-'?!p.cabang:p.cabang===cab))).sort((a,b)=>(a.cabang||'~').localeCompare(b.cabang||'~')||a.k.nama.localeCompare(b.k.nama));
+  $('setorList').innerHTML=L.map(p=>{const ada=p.bayar.filter(b=>b.periode===per),n=p.h.next;
+    const kepala=`<div class="sh"><div><b>${esc(C.judul(p.k.nama))}</b><small>${p.kode?esc(p.kode):'Tanpa nomor KB'} · ${esc(p.cabang||'KDS')}</small></div><b class="num">${ada.length?rp(ada.reduce((s,b)=>s+ +b.pokok+ +b.bunga+ +b.admin+ +b.denda,0)):n?rp(n.total):'–'}</b></div>`;
+    if(ada.length)return `<div class="srow done">${kepala}<span class="chip ok" style="margin-top:8px">Sudah tercatat · ${esc(C.JENIS[ada[0].jenis]||ada[0].jenis)}</span></div>`;
+    return `<div class="srow" data-id="${p.id}">${kepala}
+      <select class="sj" aria-label="Hasil potongan ${esc(p.k.nama)}">${n?'<option value="penuh">Terpotong penuh</option>':''}<option value="lain">Angka lain / sebagian</option><option value="bunga_saja">Bunga saja</option><option value="dilewati">Dilewati (tidak dipotong)</option><option value="nanti"${n?'':' selected'}>Belum, nanti saja</option></select>
+      ${n?'':`<small style="color:var(--warn);display:block;margin-top:6px">${esc(p.h.alasan||'Jadwal belum lengkap')}: isi angkanya sendiri</small>`}
+      <div class="sx" hidden><label>Pokok<input class="ip" inputmode="numeric" value="${n?Math.round(n.pokok):0}"></label><label>Bunga<input class="ib" inputmode="numeric" value="${n?Math.round(n.bunga):0}"></label><label>Admin<input class="ia" inputmode="numeric" value="${n?Math.round(n.admin):0}"></label></div></div>`}).join('')||'<p class="kosong">Tidak ada pinjaman berjalan.</p>';
+  hitungSetor()}
+function nilaiRow(r){const p=DB.pin.find(x=>x.id===r.dataset.id),j=r.querySelector('.sj').value,n=p.h.next,v=c=>angka(r.querySelector(c).value);
+  if(j==='nanti')return null;
+  if(j==='dilewati')return {p,jenis:'lainnya',pokok:0,bunga:0,admin:0,catatan:'Dilewati, tidak dipotong bulan ini'};
+  if(j==='penuh')return {p,jenis:'angsuran',pokok:Math.round(n.pokok),bunga:Math.round(n.bunga),admin:Math.round(n.admin)};
+  if(j==='bunga_saja')return {p,jenis:'bunga_saja',pokok:0,bunga:v('.ib'),admin:v('.ia')};
+  const pk=v('.ip');return {p,jenis:n&&pk>=Math.round(n.pokok)?'angsuran':'sebagian',pokok:pk,bunga:v('.ib'),admin:v('.ia')}}
+function hitungSetor(){const R=[...$('setorList').querySelectorAll('.srow[data-id]')].map(nilaiRow).filter(Boolean);
+  const t=R.reduce((s,x)=>s+x.pokok+x.bunga+x.admin,0),lewat=R.filter(x=>x.jenis==='lainnya').length;
+  $('sInfo').textContent=`${C.bulan(SPER+'-01')} · ${R.length} dicatat${lewat?' · '+lewat+' dilewati':''}`;$('sTot').textContent=rp(t);
+  $('bSetor').textContent=R.length?`Simpan ${R.length} setoran`:'Simpan';$('bSetor').disabled=!R.length}
+$('setorList').addEventListener('change',e=>{const s=e.target.closest('.sj');if(!s)return;const r=s.closest('.srow'),x=r.querySelector('.sx');
+  x.hidden=!(s.value==='lain'||s.value==='bunga_saja');r.querySelector('.ip').disabled=s.value==='bunga_saja';if(s.value==='bunga_saja')r.querySelector('.ip').value=0;
+  r.classList.toggle('ubah',s.value!=='penuh');hitungSetor()});
+$('setorList').addEventListener('input',hitungSetor);
+$('sPer').onchange=()=>{if(/^\d{4}-\d{2}$/.test($('sPer').value)){SPER=$('sPer').value;setor()}};
+$('sCab').onchange=setor;
+$('bSetor').onclick=async()=>{const R=[...$('setorList').querySelectorAll('.srow[data-id]')].map(nilaiRow).filter(Boolean);if(!R.length)return;
+  const lebih=R.find(x=>x.pokok>x.p.h.sisa+1);if(lebih){toast(`Pokok ${lebih.p.kode||lebih.p.k.nama} melebihi sisa ${rp(lebih.p.h.sisa)}`);return}
+  const t=R.reduce((s,x)=>s+x.pokok+x.bunga+x.admin,0);
+  if(!confirm(`Simpan ${R.length} setoran ${C.bulan(SPER+'-01')}, total ${rp(t)}?`))return;
+  const b=$('bSetor');b.disabled=true;b.textContent='Menyimpan…';
+  try{await q('/rest/v1/pembayaran',{method:'POST',prefer:'return=minimal',body:R.map(x=>({pinjaman_id:x.p.id,periode:SPER+'-01',jenis:x.jenis,pokok:x.pokok,bunga:x.bunga,admin:x.admin,denda:0,cara:'potong_gaji',catatan:x.catatan||null}))});
+    await muat();toast(`${R.length} setoran tersimpan`)}
+  catch(e){toast(e.message);b.disabled=false;hitungSetor()}};
+
+/* ===== pinjaman baru ===== */
+function nextKB(){let m=0;DB.pin.forEach(p=>{const x=/^KB\s*0*(\d+)$/i.exec(p.kode||'');if(x)m=Math.max(m,+x[1])});return 'KB '+String(m+1).padStart(3,'0')}
+function akhirBulan(d){const [y,m]=d.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
+function hariIni(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+$('bBaru').onclick=()=>pinjamanBaru();
+function pinjamanBaru(kid){const ks=DB.kar.slice().sort((a,b)=>a.nama.localeCompare(b.nama));
+  buka(`<h3>Pinjaman baru</h3><p class="sub">Isi sesuai kesepakatan dengan karyawan. Angsuran pertama jatuh bulan berikutnya.</p><form id="fN" novalidate>
+  <label for="nK">Karyawan</label><select id="nK"><option value="__baru">+ Karyawan baru</option>${ks.map(k=>`<option value="${k.id}"${k.id===kid?' selected':''}>${esc(k.nama)} · ${esc(k.cabang||'KDS')}</option>`).join('')}</select>
+  <div class="g2" id="nBaruK"><div><label for="nNama">Nama karyawan</label><input id="nNama" maxlength="80"></div><div><label for="nCab">Cabang</label><input id="nCab" maxlength="20" placeholder="PKL, NSK, …"></div></div>
+  <div class="g2"><div><label for="nKode">Nomor KB</label><input id="nKode" value="${nextKB()}"></div><div><label for="nProd">Produk</label><select id="nProd"><option value="pinjaman_karyawan">Pinjaman karyawan</option><option value="kds">KDS motor</option></select></div></div>
+  <div class="g2"><div><label for="nTgl">Tanggal pinjam</label><input id="nTgl" type="date" value="${hariIni()}"></div><div><label for="nP">Pokok pinjaman</label><input id="nP" inputmode="numeric" placeholder="5000000"></div></div>
+  <div class="g2"><div><label for="nTen">Tenor (bulan)</label><input id="nTen" inputmode="numeric" placeholder="12"></div><div><label for="nMet">Metode bunga</label><select id="nMet"><option value="flat">Flat</option><option value="menurun">Menurun (dari sisa pokok)</option></select></div></div>
+  <div class="g2"><div><label for="nBp">Bunga % per bulan</label><input id="nBp" inputmode="decimal" value="1,5"></div><div><label for="nAd">Admin per bulan</label><input id="nAd" inputmode="numeric" value="5000"></div></div>
+  <div id="nCiW"><label for="nCi">Cicilan per bulan (boleh dibulatkan sesuai kesepakatan)</label><input id="nCi" inputmode="numeric"></div>
+  <label for="nCat">Catatan</label><input id="nCat" maxlength="500" placeholder="Misal: potong gaji GreatDay">
+  <div class="prev" id="nPrev">Isi pokok dan tenor untuk melihat angsuran.</div>
+  <div class="err" id="eN" role="alert"></div>
+  <div class="act"><button class="btn ghost" type="button" id="nBatal">Batal</button><button class="btn gold" type="submit" id="nSimpan">Simpan</button></div></form>`);
+  let ciManual=false,OBJ=null;
+  const ui=()=>{$('nBaruK').hidden=$('nK').value!=='__baru';$('nCiW').hidden=$('nMet').value!=='flat'};
+  const calc=()=>{ui();OBJ=null;const P=angka($('nP').value),n=angka($('nTen').value),r=parseFloat($('nBp').value.replace(',','.'))||0,adm=angka($('nAd').value),met=$('nMet').value;
+    if(!P||!n||n>120){$('nPrev').textContent='Isi pokok dan tenor untuk melihat angsuran.';return}
+    let o;if(met==='flat'){const pk=P/n;if(!ciManual)$('nCi').value=Math.ceil((pk+P*r/100)/500)*500+adm;const ci=angka($('nCi').value),bb=ci-adm-pk;
+      if(bb<0){$('nPrev').textContent='Cicilan lebih kecil dari pokok + admin per bulan.';return}
+      o={metode:'flat',bunga_persen:r,bunga_bulanan:Math.round(bb),pokok_bulanan:Math.round(pk),cicilan:ci}}
+    else{if(!r){$('nPrev').textContent='Isi bunga % untuk metode menurun.';return}o={metode:'menurun',bunga_persen:r,bunga_bulanan:null,pokok_bulanan:Math.round(P/n),cicilan:null}}
+    const tgl=$('nTgl').value||hariIni();
+    OBJ=Object.assign(o,{pokok_awal:P,tenor:n,admin_bulanan:adm,status:'aktif',posisi_per:akhirBulan(tgl),sisa_pokok_awal:P,tgl_pinjam:tgl,bayar:[]});
+    const h=C.hitung(OBJ),tb=h.rows.reduce((s,x)=>s+x.bunga,0);
+    $('nPrev').innerHTML=h.next?`Angsuran pertama <b class="num">${rp(h.next.total)}</b> (${C.bulan(h.next.periode)}) · ${h.rows.length} kali · lunas ${C.bulan(h.lunasPada)}<br>Total bunga ${rp(tb)}${o.metode==='flat'?' · bunga '+rp(o.bunga_bulanan)+'/bulan ('+C.pct(o.bunga_bulanan/P*100)+')':''}`:esc(h.alasan||'')};
+  ['nP','nTen','nBp','nAd','nTgl'].forEach(i=>$(i).addEventListener('input',calc));['nMet','nK'].forEach(i=>$(i).addEventListener('change',calc));
+  $('nCi').addEventListener('input',()=>{ciManual=$('nCi').value.trim()!=='';calc()});
+  calc();$('nBatal').onclick=tutup;
+  $('fN').onsubmit=async e=>{e.preventDefault();calc();if(!OBJ){$('eN').textContent='Lengkapi pokok, tenor, dan bunga.';return}
+    const kode=$('nKode').value.trim().toUpperCase().replace(/^KB\s*/,'KB ')||null;
+    if(kode&&DB.pin.some(p=>(p.kode||'').toUpperCase()===kode)){$('eN').textContent=`Nomor ${kode} sudah dipakai.`;return}
+    let kidv=$('nK').value,cab;
+    if(kidv==='__baru'){const nm=$('nNama').value.trim();if(nm.length<2){$('eN').textContent='Isi nama karyawan.';return}cab=$('nCab').value.trim().toUpperCase()||null}
+    else cab=(DB.kar.find(k=>k.id===kidv)||{}).cabang||null;
+    if($('nProd').value==='kds'&&kidv!=='__baru')cab=null;
+    const b=$('nSimpan');b.disabled=true;b.textContent='Menyimpan…';
+    try{if(kidv==='__baru'){const r=await q('/rest/v1/karyawan',{method:'POST',prefer:'return=representation',body:{nama:$('nNama').value.trim().toUpperCase(),cabang:cab}});kidv=r[0].id}
+      const {bayar,...row}=OBJ;
+      await q('/rest/v1/pinjaman',{method:'POST',prefer:'return=minimal',body:Object.assign(row,{kode,karyawan_id:kidv,cabang:cab,produk:$('nProd').value,catatan:$('nCat').value.trim()||null})});
+      tutup();await muat();laporan(kidv);toast('Pinjaman baru tersimpan')}
+    catch(err){$('eN').textContent=/duplicate|unique/i.test(err.message)?'Nomor KB sudah dipakai.':err.message;b.disabled=false;b.textContent='Simpan'}}}
 
 if(S)mulai().catch(()=>keluar());
 }
