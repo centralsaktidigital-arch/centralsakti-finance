@@ -151,7 +151,7 @@ h2.sec{font-size:18px;margin-top:22px}
   <header class="top"><div class="in">
     <svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>
     <div><b>CENTRAL SAKTI FINANCE</b><small id="siapa">Admin</small></div>
-    <span class="sp"></span><button id="bSegar" type="button">Segarkan</button><button id="bKeluar" type="button">Keluar</button>
+    <span class="sp"></span><button id="bSegar" type="button" aria-label="Segarkan data" title="Segarkan data">↻</button><button id="bAkun" type="button">Akun</button><button id="bKeluar" type="button">Keluar</button>
   </div></header>
   <nav class="nav"><div class="in">
     <button data-v="vCari" aria-current="true">Cari</button>
@@ -566,6 +566,25 @@ $('bWa').onclick=async()=>{const ubah=[...$('aWa').querySelectorAll('input.wa')]
   const b=$('bWa');b.disabled=true;b.textContent='Menyimpan…';let ok=0,gagal=[];
   for(const i of ubah){try{await q('/rest/v1/karyawan?id=eq.'+i.dataset.id,{method:'PATCH',prefer:'return=minimal',body:{hp:i.value.trim()?norm(i.value):null}});ok++}catch(err){gagal.push(i.value+(/duplicate|unique/i.test(err.message)?' (sudah dipakai karyawan lain)':''))}}
   await muat();b.disabled=false;b.textContent='Simpan nomor yang diubah';toast(`${ok} nomor tersimpan`+(gagal.length?`, gagal: ${gagal.join(', ')}`:''))};
+
+
+/* ===== akun: ganti kata sandi ===== */
+$('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${esc(S.email)} · ${esc(DB.staf.nama)} · ${DB.staf.role==='superadmin'?'Superadmin':'Admin'}</p>
+  <form id="fSandi" novalidate><label for="pwL">Kata sandi sekarang</label><input id="pwL" type="password" autocomplete="current-password">
+  <label for="pwB">Kata sandi baru (minimal 8 karakter)</label><input id="pwB" type="password" autocomplete="new-password">
+  <label for="pwB2">Ulangi kata sandi baru</label><input id="pwB2" type="password" autocomplete="new-password">
+  <div class="err" id="ePw" role="alert"></div>
+  <div class="act"><button class="btn ghost" type="button" id="pwT">Tutup</button><button class="btn gold" type="submit" id="bPw">Ganti kata sandi</button></div></form>`);
+  $('pwT').onclick=tutup;
+  $('fSandi').onsubmit=async e=>{e.preventDefault();const l=$('pwL').value,n=$('pwB').value,er=$('ePw');er.style.color='';
+    if(n.length<8){er.textContent='Kata sandi baru minimal 8 karakter.';return}
+    if(n!==$('pwB2').value){er.textContent='Ulangan kata sandi baru tidak sama.';return}
+    if(n===l){er.textContent='Kata sandi baru harus berbeda dari yang sekarang.';return}
+    const b=$('bPw');b.disabled=true;b.textContent='Memeriksa…';
+    try{simpan(await auth('password',{email:S.email,password:l}))}catch(_){er.textContent='Kata sandi sekarang salah.';b.disabled=false;b.textContent='Ganti kata sandi';return}
+    try{await C.api('/auth/v1/user',{method:'PUT',token:S.at,body:{password:n}});['pwL','pwB','pwB2'].forEach(i=>$(i).value='');er.style.color='var(--ok)';er.textContent='Kata sandi sudah diganti. Pakai kata sandi baru saat masuk berikutnya.'}
+    catch(err){er.textContent=/same|different/i.test(err.message)?'Kata sandi baru harus berbeda.':/weak|characters/i.test(err.message)?'Kata sandi terlalu lemah. Gunakan gabungan huruf dan angka.':err.message}
+    finally{b.disabled=false;b.textContent='Ganti kata sandi'}}};
 
 if(S)mulai().catch(()=>keluar());
 }
