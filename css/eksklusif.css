@@ -2,6 +2,7 @@
 @font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url(../fonts/instrument.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url(../fonts/instrument-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Mrs Saint Delafield";src:url(../fonts/ttd.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:Montserrat;src:url(../fonts/montserrat-800.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}
 :root{--bg:light-dark(#FAF8F3,#070F22);--soft:light-dark(#F2EDE3,#0B1630);--card:light-dark(#FFFFFF,#0E1B37);
   --ink:light-dark(#151C2E,#EEF1F6);--mute:light-dark(#5E6575,#A9B2C3);--line:light-dark(#E6DECF,#22314F);
@@ -131,3 +132,45 @@
 :root .chips button[aria-pressed=true]{background:light-dark(#0B1D45,#E9EDF5);color:light-dark(#fff,#0B1D45)}
 :root .pill::before{background:light-dark(#0B1D45,#E9EDF5)}
 :root .pill button[aria-selected=true],:root .pill button[aria-pressed=true]{color:light-dark(#fff,#0B1D45)}
+:root .filo{background:var(--bg)}
+:root .fg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px);align-items:center}
+:root .seal{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin:0 auto;color:var(--gold)}
+:root .seal .ring{position:absolute;inset:0;width:100%;height:100%;animation:putar 60s linear infinite}
+:root .seal .ring text{font:600 15px "Plus Jakarta Sans",sans-serif;letter-spacing:.32em;fill:var(--goldt)}
+:root .seal .shield{position:absolute;left:50%;top:50%;width:40%;transform:translate(-50%,-52%);filter:drop-shadow(0 24px 30px rgba(11,29,69,.28))}
+@keyframes putar{to{transform:rotate(360deg)}}
+:root .pilar{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,3vw,44px);margin-top:34px;border-top:1px solid var(--line)}
+:root .pilar>div{padding:24px 0;border-bottom:1px solid var(--line)}
+:root .pilar i{display:block;font:italic 400 22px/1 var(--serif);color:var(--goldt);margin-bottom:10px}
+:root .pilar h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+:root .pilar p{color:var(--mute);margin-top:8px;font-size:15.5px}
+:root .dirut{position:relative;overflow:hidden;color:#fff;background:radial-gradient(50% 70% at 0% 50%,rgba(201,166,94,.16),transparent 70%),linear-gradient(165deg,#0B1A3D,#040A1B)}
+:root .dirut>.kawung{position:absolute;inset:0;opacity:.05}
+:root .dg{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px);align-items:center}
+:root .potret{margin:0;padding:10px;border-radius:24px;border:1px solid rgba(226,201,138,.45);background:rgba(255,255,255,.03);max-width:460px;width:100%;justify-self:center}
+:root .potret img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:15px}
+:root .mono{display:grid;place-items:center;align-content:center;gap:14px;aspect-ratio:4/5;border-radius:15px;background:radial-gradient(70% 60% at 30% 20%,#1C3570,#0B1D45 60%,#060E22);box-shadow:inset 0 0 0 1px rgba(226,201,138,.35)}
+:root .mono b{font:400 clamp(64px,8vw,104px)/1 var(--serif);color:var(--champ);letter-spacing:.04em}
+:root .mono span{font-size:13px;color:#A9B2C3}
+:root .pesan blockquote{position:relative;margin:0;padding-top:46px}
+:root .pesan blockquote::before{content:"\201C";position:absolute;left:-6px;top:-24px;font:400 140px/1 var(--serif);color:var(--gold);opacity:.9}
+:root .pesan blockquote p{font:400 clamp(26px,2.6vw,38px)/1.28 var(--serif);letter-spacing:-.005em;color:#F3EFE6;text-wrap:pretty}
+:root .pesan blockquote em{color:var(--champ)}
+:root .ttd{margin-top:34px;display:grid;gap:2px}
+:root .ttd .tulis{font:400 clamp(54px,6vw,76px)/1 "Mrs Saint Delafield","Brush Script MT",cursive;color:var(--champ);margin:0 0 6px -4px;transform:rotate(-4deg);transform-origin:left;white-space:nowrap}
+:root .ttd img{height:clamp(70px,8vw,96px);width:auto;margin:0 0 6px -6px}
+:root .ttd b{font-weight:650;font-size:17px;color:#fff}
+:root .ttd span{font-size:14px;color:#A9B2C3}
+:root .induk{display:flex;align-items:center;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(226,201,138,.22);font-size:14px;color:#C3CADA}
+:root .induk svg{width:22px;height:28px;flex:none}
+:root .dirut .eyebrow{color:var(--champ)}
+@media(max-width:900px){:root .fg,:root .dg{grid-template-columns:1fr}
+:root .seal{max-width:320px}
+:root .potret{max-width:380px}}
+@media(max-width:560px){:root .pilar{grid-template-columns:1fr}
+:root .pilar h3{font-size:28px}
+:root .pesan blockquote p{font-size:25px}
+:root .seal{max-width:280px}
+:root .seal .ring text{font-size:16px}}
+:root .pesan blockquote{margin-top:26px}
+@media(max-width:560px){:root .pilar>div{padding:18px 0}}
