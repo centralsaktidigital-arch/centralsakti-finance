@@ -201,7 +201,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 <script>
 {
 const C=window.CSF, $=id=>document.getElementById(id), rp=C.rp;
-const DEMO=new URLSearchParams(location.search).has('contoh');
+const DEMO=new URLSearchParams(location.search).has('contoh'),PRATINJAU=new URLSearchParams(location.search).has('pratinjau');
 const KEY='csf-portal-token';
 let TOKEN=null, HP='', DATA=null, cur=0, tab=0, tunggu=0;
 try{TOKEN=sessionStorage.getItem(KEY)}catch(_){}
@@ -267,7 +267,7 @@ function setTab(i){tab=i;$('tabs').style.setProperty('--i',i);$('tabs').querySel
 function renderAll(){renderLoans();renderNext();renderTabs();setTab(tab)}
 function tampil(d){DATA=d;
   L=(d.pinjaman||[]).map(p=>({p,h:C.hitung(p)})).sort((a,b)=>(a.h.lunas-b.h.lunas));
-  cur=0;$('gerbang').hidden=true;$('app').hidden=false;$('demoBar').hidden=!DEMO;
+  cur=0;$('gerbang').hidden=true;$('app').hidden=false;$('demoBar').hidden=!(DEMO||PRATINJAU);if(PRATINJAU)$('demoBar').textContent='Pratinjau admin · tampilan portal milik '+C.judul(d.karyawan.nama)+' · data asli';
   $('sapa').textContent='Halo, '+C.judul(d.karyawan.nama);
   const aktif=L.filter(x=>!x.h.lunas).length;
   $('sub').textContent=[d.karyawan.cabang?'Cabang '+d.karyawan.cabang:null,aktif?aktif+' pinjaman berjalan':'Semua pinjaman lunas'].filter(Boolean).join(' · ');
@@ -336,6 +336,9 @@ async function keluar(habis){if(TOKEN&&!DEMO){try{await C.api('/rest/v1/rpc/port
 document.querySelectorAll('.keluar').forEach(b=>b.onclick=()=>keluar());
 
 if(DEMO){$('hp').value='0812 3456 7890';$('b1').textContent='Kirim kode (contoh)'}
+else if(PRATINJAU){let x=null;try{x=JSON.parse(localStorage.getItem('csf-pratinjau')||'null');localStorage.removeItem('csf-pratinjau')}catch(_){}
+  if(x&&x.d&&Date.now()-x.t<5*60e3){tampil(x.d);document.querySelectorAll('.keluar').forEach(b=>{b.textContent='Kembali ke admin';b.onclick=()=>{location.href='../admin/'}})}
+  else{panel('step1');$('e1').textContent='Pratinjau hanya bisa dibuka dari halaman admin (tombol "Lihat di portal").'}}
 else if(TOKEN)muat();
 }
 </script>

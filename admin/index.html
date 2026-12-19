@@ -285,7 +285,7 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   $('vLaporan').innerHTML=`<button class="back" type="button" id="bBack">← Kembali</button>
   <div class="lap-h"><div><h1>${esc(C.judul(k.nama_lengkap||k.nama))}</h1>
     <p>${[k.cabang?'Cabang '+esc(k.cabang):'Karyawan',k.nama_lengkap&&k.nama_lengkap.toUpperCase()!==k.nama?'Di rekap: '+esc(k.nama):null,k.hp?'Portal: '+esc(k.hp.replace(/^62/,'0')):'Belum terhubung ke portal',awal?'Pinjam pertama '+C.tgl(awal):null].filter(Boolean).join(' · ')}</p></div>
-    <div class="lap-act"><button class="btn ghost sm" id="bBaruK" type="button">+ Pinjaman baru</button><button class="btn ghost sm" id="bEditK" type="button">Ubah data karyawan</button><button class="btn gold sm" type="button" onclick="print()">Cetak / PDF</button></div></div>
+    <div class="lap-act"><button class="btn sm" id="bPortalK" type="button">Lihat di portal</button><button class="btn ghost sm" id="bBaruK" type="button">+ Pinjaman baru</button><button class="btn ghost sm" id="bEditK" type="button">Ubah data karyawan</button><button class="btn gold sm" type="button" onclick="print()">Cetak / PDF</button></div></div>
   <div class="ring4">
     <div class="tile dark"><small>Sisa pokok</small><b class="num">${rp(k.sisa)}</b><span>${k.aktif} pinjaman berjalan</span></div>
     <div class="tile"><small>Total pernah dipinjam</small><b class="num">${rp(tot)}</b><span>${k.pin.length} kontrak</span></div>
@@ -294,7 +294,8 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   </div>
   ${k.pin.map(kontrak).join('')}
   <p style="color:var(--mute);font-size:13px;margin-top:18px">Laporan dibuat ${C.tgl(new Date().toISOString())} oleh ${esc(DB.staf.nama)}. Sisa angsuran dan tanggal lunas adalah perkiraan dari syarat tiap kontrak.</p>`;
-  $('bBack').onclick=()=>{CUR=null;lihat('vCari')};$('bEditK').onclick=()=>ubahKaryawan(k);$('bBaruK').onclick=()=>pinjamanBaru(k.id);
+  $('bBack').onclick=()=>{CUR=null;lihat('vCari')};
+  $('bPortalK').onclick=async()=>{const b=$('bPortalK');b.disabled=true;b.textContent='Membuka…';try{const d=await q('/rest/v1/rpc/admin_portal_data',{method:'POST',body:{p_karyawan:k.id}});localStorage.setItem('csf-pratinjau',JSON.stringify({t:Date.now(),d}));location.href='../portal/?pratinjau'}catch(e){toast(e.message);b.disabled=false;b.textContent='Lihat di portal'}};$('bEditK').onclick=()=>ubahKaryawan(k);$('bBaruK').onclick=()=>pinjamanBaru(k.id);
   $('vLaporan').querySelectorAll('[data-kw]').forEach(b=>b.onclick=()=>{const id=+b.dataset.kw,p=DB.pin.find(x=>x.bayar.some(y=>y.id===id));if(!p)return;bukaKwitansi(p,p.bayar.find(y=>y.id===id))});
   $('vLaporan').querySelectorAll('[data-hapus]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus catatan pembayaran ini? Sisa pokok akan dihitung ulang.'))return;b.disabled=true;try{await q('/rest/v1/pembayaran?id=eq.'+b.dataset.hapus,{method:'DELETE',prefer:'return=minimal'});await muat();toast('Catatan pembayaran dihapus')}catch(e){toast(e.message);b.disabled=false}});
   $('vLaporan').querySelectorAll('[data-aksi]').forEach(b=>b.onclick=()=>{const p=DB.pin.find(x=>x.id===b.dataset.p);({bayar:()=>catat(p),lewati:()=>catat(p,true),syarat:()=>ubahSyarat(p),tagihan:()=>tagihan(p)})[b.dataset.aksi]()});
