@@ -18,6 +18,9 @@
   const bulan = s => { if (!s) return '–'; const a = ym(s); return `${BULAN[a.m - 1]} ${a.y}`; };
   const bln = s => { if (!s) return '–'; const a = ym(s); return `${BLN[a.m - 1]} ${a.y}`; };
   const tgl = s => { if (!s) return '–'; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return `${d} ${BLN[m - 1]} ${y}`; };
+  const jatuhTempo = (per, hari) => { if (!per || !hari) return null; const a = ym(per), akhir = new Date(Date.UTC(a.y, a.m, 0)).getUTCDate(); return `${a.y}-${String(a.m).padStart(2, '0')}-${String(Math.min(hari, akhir)).padStart(2, '0')}`; };
+  const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const selisihHari = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const kini = () => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1 }; };
   const selisihBulan = (a, b) => (b.y - a.y) * 12 + (b.m - a.m);
   const judul = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
@@ -51,7 +54,7 @@
         }
         if (!pk || pk <= 0) { alasan = alasan || 'Tenor atau pokok per bulan belum diisi'; break; }
         pk = Math.min(pk, s); s -= pk;
-        rows.push({ periode: ymStr(per), pokok: pk, bunga: bg, admin: adm, total: pk + bg + adm, sisa: Math.max(0, s) });
+        rows.push({ periode: ymStr(per), jatuh: jatuhTempo(ymStr(per), p.jatuh_tempo_hari), pokok: pk, bunga: bg, admin: adm, total: pk + bg + adm, sisa: Math.max(0, s) });
         per = addM(per, 1);
       }
       if (rows.length >= 120) alasan = 'Lebih dari 120 bulan';
@@ -72,6 +75,8 @@
       angsuranKe: p.metode === 'flat' && p.tenor && !alasan ? Math.max(0, p.tenor - rows.length) : null,
       jalan,
       lewatTenor: !lunas && p.tenor && jalan != null && jalan > p.tenor,
+      telatHari: rows[0] && rows[0].jatuh ? Math.max(0, selisihHari(rows[0].jatuh, hariIni())) : 0,
+      hariLagi: rows[0] && rows[0].jatuh ? selisihHari(hariIni(), rows[0].jatuh) : null,
       progres: P > 0 ? Math.min(1, Math.max(0, (P - sisa) / P)) : 0
     };
   }
@@ -168,5 +173,5 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
     w.document.open(); w.document.write(html); w.document.close();
     w.onload = () => setTimeout(() => { try { w.focus(); w.print(); } catch (_) { } }, 500);
   }
-  window.CSF = Object.assign(CSF, { terbilang, nomorKwitansi, sisaSetelah, dokumen, kwitansi, teksWA, cetak, rp, pct, bulan, bln, tgl, judul, esc, hitung, bungaLabel, api, JENIS, CARA, PRODUK, ym, addM, ymStr, kini, selisihBulan });
+  window.CSF = Object.assign(CSF, { jatuhTempo, hariIni, selisihHari, terbilang, nomorKwitansi, sisaSetelah, dokumen, kwitansi, teksWA, cetak, rp, pct, bulan, bln, tgl, judul, esc, hitung, bungaLabel, api, JENIS, CARA, PRODUK, ym, addM, ymStr, kini, selisihBulan });
 })();

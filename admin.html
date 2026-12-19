@@ -157,6 +157,7 @@ h2.sec{font-size:18px;margin-top:22px}
     <button data-v="vCari" aria-current="true">Cari</button>
     <button data-v="vSetor">Setoran bulanan</button>
     <button data-v="vSemua">Semua pinjaman</button>
+    <button data-v="vAtur">Pengingat &amp; denda</button>
     <button data-v="vDaftar">Pendaftaran<span class="badge" id="nDaf" hidden></span></button>
   </div></nav>
   <main class="wrap">
@@ -183,6 +184,24 @@ h2.sec{font-size:18px;margin-top:22px}
       </div>
       <p id="fInfo" style="color:var(--mute);font-size:14px;margin-top:10px"></p>
       <div class="list" id="list"></div>
+    </section>
+    <section id="vAtur" hidden>
+      <h2>Pengingat &amp; denda</h2>
+      <p style="color:var(--mute);margin-top:4px;font-size:15px">Jatuh tempo tiap pinjaman mengikuti tanggal pinjamnya. Pengingat WhatsApp dikirim otomatis tiap pagi pukul 08.00 WIB ke karyawan yang angsurannya jatuh tempo beberapa hari lagi.</p>
+      <form class="card" id="fAtur" novalidate style="margin-top:14px">
+        <div class="g2"><div><label for="aDenda">Denda per keterlambatan (sekali per bulan)</label><input id="aDenda" inputmode="numeric"></div><div><label for="aHari">Kirim pengingat berapa hari sebelum</label><input id="aHari" inputmode="numeric"></div></div>
+        <label for="aRek">Rekening transfer untuk tagihan</label><input id="aRek" maxlength="300" placeholder="Contoh: BCA 123 456 7890 a.n. PT ...">
+        <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="aAktif" style="width:22px;min-height:22px"> Kirim pengingat WhatsApp otomatis</label>
+        <p class="sub" style="font-size:13px;color:var(--mute)">Pengingat baru benar-benar terkirim setelah token Fonnte (FONNTE_TOKEN) diisi di Supabase.</p>
+        <div class="err" id="eA" role="alert"></div>
+        <button class="btn gold" type="submit" id="bAtur" style="margin-top:6px">Simpan pengaturan</button>
+      </form>
+      <div class="card" style="margin-top:14px"><b>Tes kirim WhatsApp</b><p style="color:var(--mute);font-size:14px">Kirim satu pesan contoh ke nomor Bapak untuk memastikan Fonnte tersambung.</p>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="aTesHp" inputmode="tel" placeholder="08…"><button class="btn sm" type="button" id="bTes">Kirim tes</button></div><div class="err" id="eTes" role="alert"></div></div>
+      <h2 class="sec">Pengingat 14 hari ke depan</h2><div class="list" id="aJadwal"></div>
+      <h2 class="sec">Nomor WhatsApp karyawan</h2><p style="color:var(--mute);font-size:14px">Nomor ini dipakai untuk pengingat dan untuk masuk Portal Nasabah. Beri tahu karyawan bahwa nomornya dipakai untuk keperluan ini.</p>
+      <div class="list" id="aWa"></div><button class="btn gold" type="button" id="bWa" style="margin-top:12px">Simpan nomor yang diubah</button>
+      <h2 class="sec">Riwayat pengingat</h2><div class="list" id="aLog"></div>
     </section>
     <section id="vDaftar" hidden>
       <h2>Pendaftaran Portal Nasabah</h2>
@@ -220,21 +239,21 @@ async function mulai(){
   DB.staf=st[0];$('siapa').textContent=DB.staf.nama+' · '+(DB.staf.role==='superadmin'?'Superadmin':'Admin');
   $('masuk').hidden=true;$('utama').hidden=false;await muat();lihat('vCari')}
 async function muat(){
-  const [kar,pin,bay,daf]=await Promise.all([q('/rest/v1/karyawan?select=*&order=nama'),q('/rest/v1/pinjaman?select=*'),q('/rest/v1/pembayaran?select=*&order=periode.asc,id.asc'),q('/rest/v1/pendaftaran_portal?select=*&status=eq.menunggu&order=created_at')]);
+  const [kar,pin,bay,daf,aturR,plog]=await Promise.all([q('/rest/v1/karyawan?select=*&order=nama'),q('/rest/v1/pinjaman?select=*'),q('/rest/v1/pembayaran?select=*&order=periode.asc,id.asc'),q('/rest/v1/pendaftaran_portal?select=*&status=eq.menunggu&order=created_at'),q('/rest/v1/pengaturan?select=*&id=eq.1'),q('/rest/v1/pengingat_log?select=*&order=created_at.desc&limit=40')]);
   const by={};bay.forEach(b=>(by[b.pinjaman_id]=by[b.pinjaman_id]||[]).push(b));
   const km={};kar.forEach(k=>{k.pin=[];km[k.id]=k});
   DB.pin=pin.map(p=>{p.bayar=by[p.id]||[];p.h=C.hitung(p);p.k=km[p.karyawan_id];if(p.k)p.k.pin.push(p);return p});
   kar.forEach(k=>{k.pin.sort((a,b)=>(a.h.lunas-b.h.lunas)||String(b.tgl_pinjam||'').localeCompare(String(a.tgl_pinjam||'')));
     k.sisa=k.pin.reduce((s,p)=>s+p.h.sisa,0);k.aktif=k.pin.filter(p=>!p.h.lunas).length;k.cek=k.pin.filter(p=>p.temuan).length;k.lewat=k.pin.some(p=>p.h.lewatTenor)});
-  DB.kar=kar;DB.daf=daf;
+  DB.kar=kar;DB.daf=daf;DB.atur=aturR[0]||{denda_terlambat:0,hari_pengingat:7,pengingat_aktif:false};DB.plog=plog;
   $('nDaf').hidden=!daf.length;$('nDaf').textContent=daf.length;
   const cabs=[...new Set(pin.map(p=>p.cabang).filter(Boolean))].sort();
   $('fCab').innerHTML='<option value="">Semua cabang</option>'+cabs.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="-">Tanpa cabang (KDS)</option>';
-  $('sCab').innerHTML=$('fCab').innerHTML;tiles();cari();semua();daftar();setor();if(CUR)laporan(CUR,true)}
+  $('sCab').innerHTML=$('fCab').innerHTML;tiles();cari();semua();daftar();setor();atur();if(CUR)laporan(CUR,true)}
 $('bSegar').onclick=async()=>{const b=$('bSegar');b.disabled=true;try{await muat();toast('Data terbaru sudah dimuat')}catch(e){toast(e.message)}finally{b.disabled=false}};
 
 /* ===== navigasi ===== */
-function lihat(v){['vCari','vSetor','vLaporan','vSemua','vDaftar'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
+function lihat(v){['vCari','vSetor','vLaporan','vSemua','vAtur','vDaftar'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;CUR=null;lihat(b.dataset.v);if(b.dataset.v==='vCari')$('q').focus()};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
@@ -281,7 +300,7 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   $('vLaporan').querySelectorAll('[data-aksi]').forEach(b=>b.onclick=()=>{const p=DB.pin.find(x=>x.id===b.dataset.p);({bayar:()=>catat(p),lewati:()=>catat(p,true),syarat:()=>ubahSyarat(p),tagihan:()=>tagihan(p)})[b.dataset.aksi]()});
   if(!diam)lihat('vLaporan')}
 function kontrak(p){const h=p.h;
-  const st=h.lunas?'<span class="chip ok">Lunas</span>':h.lewatTenor?'<span class="chip bad">Lewat tenor</span>':'<span class="chip gold">Berjalan</span>';
+  const st=h.lunas?'<span class="chip ok">Lunas</span>':h.telatHari>0?`<span class="chip bad">Terlambat ${h.telatHari} hari</span>`:h.lewatTenor?'<span class="chip bad">Lewat tenor</span>':'<span class="chip gold">Berjalan</span>';
   const sejak=p.tgl_pinjam?`Sejak ${C.tgl(p.tgl_pinjam)}${h.jalan!=null?' · berjalan '+h.jalan+' bulan':''}`:'Tanggal pinjam belum diisi';
   const su=DB.staf&&DB.staf.role==='superadmin';
   const riwayat=p.bayar.slice().reverse().map(b=>`<tr><td><b>${C.bln(b.periode)}</b>${`<span class="mini"><button class="kwb" type="button" data-kw="${b.id}">Kwitansi</button>${su?`<button class="hapus" type="button" data-hapus="${b.id}">Hapus</button>`:''}</span>`}<br><small style="color:var(--mute)">${C.JENIS[b.jenis]||b.jenis} · ${b.sumber==='rekap'?'dari rekap':esc(b.catatan||(b.cara?C.CARA[b.cara]:''))}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small></td><td class="r num">${rp(+b.pokok)}</td><td class="r num">${rp(+b.bunga)}</td><td class="r num hp">${rp(+b.admin+ +b.denda)}</td><td class="r num"><b>${rp(+b.pokok+ +b.bunga+ +b.admin+ +b.denda)}</b></td></tr>`).join('')+
@@ -299,7 +318,7 @@ function kontrak(p){const h=p.h;
       <div><small>Tenor</small><b>${p.tenor?p.tenor+' bulan':'–'}${h.angsuranKe!=null?' · ke-'+h.angsuranKe:''}</b></div>
       <div><small>Bunga</small><b>${esc(C.bungaLabel(p))}</b></div>
       <div><small>Cicilan normal</small><b class="num">${p.cicilan?rp(+p.cicilan):p.pokok_bulanan?rp(+p.pokok_bulanan)+' + bunga':'–'}</b></div>
-      <div><small>Angsuran berikutnya</small><b class="num">${h.next?rp(h.next.total)+'<small>'+C.bulan(h.next.periode)+'</small>':'–'}</b></div>
+      <div><small>Angsuran berikutnya</small><b class="num">${h.next?rp(h.next.total)+'<small>'+(h.next.jatuh?'Jatuh tempo '+C.tgl(h.next.jatuh):C.bulan(h.next.periode))+'</small>':'–'}</b></div>
     </div>
     ${p.temuan?`<div class="box warn"><b>Perlu dicek</b>${esc(p.temuan)}</div>`:''}
     ${p.catatan?`<div class="box info"><b>Catatan</b>${esc(p.catatan)}</div>`:''}
@@ -327,7 +346,10 @@ function catat(p,lewati){const n=p.h.next||{periode:p.h.mulai,pokok:0,bunga:0,ad
   <p class="sub" id="bTot" style="margin-top:12px"></p>
   <div class="err" id="eB" role="alert"></div>
   <div class="act"><button class="btn ghost" type="button" id="bBatal">Batal</button><button class="btn gold" type="submit" id="bSimpan">Simpan</button></div></form>`);
-  const tot=()=>$('bTot').textContent='Total diterima: '+rp(angka($('bPk').value)+angka($('bBg').value)+angka($('bAd').value)+angka($('bDn').value))+' · sisa pokok setelah ini '+rp(Math.max(0,p.h.sisa-angka($('bPk').value)));
+  const tot=()=>{const jt=C.jatuhTempo($('bPer').value+'-01',p.jatuh_tempo_hari),tb=$('bTgl').value,tl=jt&&tb&&tb>jt?C.selisihHari(jt,tb):0;
+    $('bTot').textContent='Total diterima: '+rp(angka($('bPk').value)+angka($('bBg').value)+angka($('bAd').value)+angka($('bDn').value))+' · sisa pokok setelah ini '+rp(Math.max(0,p.h.sisa-angka($('bPk').value)))+(jt?' · jatuh tempo '+C.tgl(jt)+(tl?` (terlambat ${tl} hari)`:''):'')};
+  const cekDenda=()=>{const jt=C.jatuhTempo($('bPer').value+'-01',p.jatuh_tempo_hari),tb=$('bTgl').value;if(jt&&tb&&tb>jt&&!angka($('bDn').value)&&+DB.atur.denda_terlambat)$('bDn').value=Math.round(+DB.atur.denda_terlambat);tot()};
+  ['bTgl','bPer'].forEach(i=>$(i).addEventListener('change',cekDenda));
   ['bPk','bBg','bAd','bDn'].forEach(i=>$(i).addEventListener('input',tot));tot();
   $('bBatal').onclick=tutup;
   $('fBayar').onsubmit=async e=>{e.preventDefault();const pk=angka($('bPk').value);
@@ -344,6 +366,7 @@ function ubahSyarat(p){const v=x=>x==null?'':x;
   <div class="g2"><div><label for="sTen">Tenor (bulan)</label><input id="sTen" inputmode="numeric" value="${v(p.tenor)}"></div><div><label for="sMet">Metode</label><select id="sMet"><option value="flat"${p.metode==='flat'?' selected':''}>Flat</option><option value="menurun"${p.metode==='menurun'?' selected':''}>Menurun</option></select></div></div>
   <div class="g2"><div><label for="sBp">Bunga % per bulan</label><input id="sBp" inputmode="decimal" value="${p.bunga_persen==null?'':String(+p.bunga_persen).replace('.',',')}"></div><div><label for="sBb">Bunga Rp per bulan (flat)</label><input id="sBb" inputmode="numeric" value="${v(p.bunga_bulanan&&Math.round(p.bunga_bulanan))}"></div></div>
   <div class="g2"><div><label for="sPb">Pokok per bulan</label><input id="sPb" inputmode="numeric" value="${v(p.pokok_bulanan&&Math.round(p.pokok_bulanan))}"></div><div><label for="sCi">Cicilan tetap (opsional)</label><input id="sCi" inputmode="numeric" value="${v(p.cicilan&&Math.round(p.cicilan))}"></div></div>
+  <label for="sJt">Jatuh tempo tiap tanggal</label><input id="sJt" inputmode="numeric" value="${v(p.jatuh_tempo_hari)}" placeholder="1–31">
   <div class="g2"><div><label for="sAd">Admin per bulan</label><input id="sAd" inputmode="numeric" value="${Math.round(p.admin_bulanan||0)}"></div><div><label for="sSt">Status</label><select id="sSt"><option value="aktif"${p.status==='aktif'?' selected':''}>Berjalan</option><option value="lunas"${p.status==='lunas'?' selected':''}>Lunas</option><option value="batal"${p.status==='batal'?' selected':''}>Batal</option></select></div></div>
   <label for="sCat">Catatan</label><textarea id="sCat" maxlength="2000">${esc(v(p.catatan))}</textarea>
   <label for="sTem">Perlu dicek (kosongkan kalau sudah beres)</label><textarea id="sTem" maxlength="2000">${esc(v(p.temuan))}</textarea>
@@ -353,7 +376,7 @@ function ubahSyarat(p){const v=x=>x==null?'':x;
   $('fSy').onsubmit=async e=>{e.preventDefault();const nOr=(x,f)=>{x=x.trim();return x===''?null:f(x)};
     const body={kode:nOr($('sKode').value,x=>x.toUpperCase()),tgl_pinjam:$('sTgl').value||null,tenor:nOr($('sTen').value,x=>angka(x)||null),metode:$('sMet').value,
       bunga_persen:nOr($('sBp').value,x=>+x.replace(',','.')),bunga_bulanan:nOr($('sBb').value,angka),pokok_bulanan:nOr($('sPb').value,angka),cicilan:nOr($('sCi').value,angka),
-      admin_bulanan:angka($('sAd').value),status:$('sSt').value,catatan:$('sCat').value.trim()||null,temuan:$('sTem').value.trim()||null};
+      admin_bulanan:angka($('sAd').value),jatuh_tempo_hari:(x=>x>=1&&x<=31?x:null)(angka($('sJt').value)),status:$('sSt').value,catatan:$('sCat').value.trim()||null,temuan:$('sTem').value.trim()||null};
     if(body.bunga_persen!=null&&(isNaN(body.bunga_persen)||body.bunga_persen>10)){$('eS').textContent='Bunga % tidak wajar.';return}
     const b=$('sSimpan');b.disabled=true;b.textContent='Menyimpan…';
     try{await q('/rest/v1/pinjaman?id=eq.'+p.id,{method:'PATCH',prefer:'return=minimal',body});tutup();await muat();toast('Syarat pinjaman tersimpan')}
@@ -500,7 +523,7 @@ function tagihan(p){const n=p.h.next||{periode:p.h.mulai,pokok:0,bunga:0,admin:0
   buka(`<h3>Buat tagihan</h3><p class="sub">${esc(p.kode||'Tanpa nomor KB')} · ${esc(C.judul(p.k.nama))} · sisa pokok ${rp(p.h.sisa)}</p><form id="fT" novalidate>
   <div class="g2"><div><label for="tJ">Jenis</label><select id="tJ"><option value="angsuran">Angsuran bulanan</option><option value="pelunasan">Pelunasan</option></select></div><div><label for="tPer">Bulan</label><input id="tPer" type="month" value="${n.periode.slice(0,7)}"></div></div>
   <div class="g2"><div><label for="tPk">Pokok</label><input id="tPk" inputmode="numeric" value="${Math.round(n.pokok)}"></div><div><label for="tBg">Bunga</label><input id="tBg" inputmode="numeric" value="${Math.round(n.bunga)}"></div></div>
-  <div class="g2"><div><label for="tAd">Admin</label><input id="tAd" inputmode="numeric" value="${Math.round(n.admin)}"></div><div><label for="tDn">Denda</label><input id="tDn" inputmode="numeric" value="0"></div></div>
+  <div class="g2"><div><label for="tAd">Admin</label><input id="tAd" inputmode="numeric" value="${Math.round(n.admin)}"></div><div><label for="tDn">Denda</label><input id="tDn" inputmode="numeric" value="${n.jatuh&&C.hariIni()>n.jatuh?Math.round(+DB.atur.denda_terlambat||0):0}"></div></div>
   <label for="tCat">Catatan (opsional)</label><input id="tCat" maxlength="200" placeholder="Misal: bayar di kasir cabang sebelum tanggal 10">
   <p class="sub" id="tTot" style="margin-top:12px"></p><div class="err" id="eT" role="alert"></div>
   <div class="act"><button class="btn ghost" type="button" id="tBatal">Batal</button><button class="btn gold" type="submit">Lihat tagihan</button></div></form>`);
@@ -513,8 +536,36 @@ function tagihan(p){const n=p.h.next||{periode:p.h.mulai,pokok:0,bunga:0,admin:0
     if(pk>p.h.sisa+1){$('eT').textContent='Pokok melebihi sisa pokok '+rp(p.h.sisa)+'.';return}
     const o={judul:'TAGIHAN',nomor:`INV/${(p.kode||'KDS').replace(/\s/g,'')}/${per.replace('-','')}${lun?'-L':''}`,tanggal:C.tgl(hariIni()),labelKepada:'Kepada',kepada:C.judul(p.k.nama_lengkap||p.k.nama),kepadaSub:subK(p.k),labelUntuk:'Tagihan',
       untuk:`${lun?'Pelunasan':'Angsuran'} ${C.bulan(per+'-01')} · ${p.kode||'Tanpa nomor KB'} · ${C.PRODUK[p.produk]||'Pinjaman'}`,rows:[['Pokok',pk],['Bunga',bg],['Biaya admin',ad],['Denda',dn]],labelTotal:'Total yang harus dibayar',total:pk+bg+ad+dn,
-      catatan:['Sisa pokok saat ini: '+rp(p.h.sisa),lun||pk>=p.h.sisa-1?'Setelah tagihan ini dibayar, pinjaman lunas.':'Sisa pokok setelah dibayar: '+rp(Math.max(0,p.h.sisa-pk)),'Cara bayar: potong gaji lewat GreatDay, bayar di kasir cabang, atau transfer ke rekening resmi Central Sakti Finance. Simpan bukti bayar.',$('tCat').value.trim()?'Catatan: '+$('tCat').value.trim():null],ttd:DB.staf.nama};
+      catatan:['Sisa pokok saat ini: '+rp(p.h.sisa),lun||pk>=p.h.sisa-1?'Setelah tagihan ini dibayar, pinjaman lunas.':'Sisa pokok setelah dibayar: '+rp(Math.max(0,p.h.sisa-pk)),'Cara bayar: potong gaji lewat GreatDay, bayar di kasir cabang, atau transfer ke '+(DB.atur.rekening?DB.atur.rekening:'rekening resmi Central Sakti Finance')+'. Simpan bukti bayar.',C.jatuhTempo(per+'-01',p.jatuh_tempo_hari)?'Jatuh tempo: '+C.tgl(C.jatuhTempo(per+'-01',p.jatuh_tempo_hari))+(+DB.atur.denda_terlambat?'. Lewat jatuh tempo dikenakan denda '+rp(+DB.atur.denda_terlambat)+'.':''):null,$('tCat').value.trim()?'Catatan: '+$('tCat').value.trim():null],ttd:DB.staf.nama};
     lihatDok(o,p.k.hp)}}
+
+
+/* ===== pengingat & denda ===== */
+function atur(){const A=DB.atur,su=DB.staf.role==='superadmin';
+  $('aDenda').value=Math.round(+A.denda_terlambat||0);$('aHari').value=A.hari_pengingat;$('aRek').value=A.rekening||'';$('aAktif').checked=!!A.pengingat_aktif;
+  ['aDenda','aHari','aRek','aAktif','bAtur'].forEach(i=>$(i).disabled=!su);if(!su)$('eA').textContent='Hanya superadmin yang bisa mengubah pengaturan.';
+  const today=C.hariIni(),hp=+A.hari_pengingat||7,J=[];
+  DB.pin.forEach(p=>{const n=p.h.next;if(p.h.lunas||!n||!n.jatuh)return;const kirim=new Date(Date.parse(n.jatuh)-hp*864e5).toISOString().slice(0,10),d=C.selisihHari(today,kirim);if(d>=0&&d<=14)J.push({p,n,kirim})});
+  J.sort((a,b)=>a.kirim.localeCompare(b.kirim));
+  $('aJadwal').innerHTML=J.length?'<div class="row h"><span>Kirim</span><span>Nama</span><span class="r">Jatuh tempo</span><span class="r">KB</span><span class="r">Angsuran</span><span>WhatsApp</span></div>'+J.map(x=>`<div class="row" data-id="${x.p.karyawan_id}" role="button" tabindex="0"><b>Kirim ${C.tgl(x.kirim)}</b><span>${esc(C.judul(x.p.k.nama))}<br><small style="color:var(--mute)">${esc(x.p.kode||'KDS')} · jatuh tempo ${C.tgl(x.n.jatuh)}</small></span><span class="r">${C.tgl(x.n.jatuh)}</span><span class="r">${esc(x.p.kode||'KDS')}</span><b class="r num">${rp(x.n.total)}</b><span>${x.p.k.hp?'<span class="chip ok">Ada nomor</span>':'<span class="chip warn">Belum ada nomor</span>'}</span></div>`).join(''):'<p class="kosong">Tidak ada pengingat dalam 14 hari ke depan.</p>';
+  const tanpaJt=DB.pin.filter(p=>!p.h.lunas&&!p.jatuh_tempo_hari);if(tanpaJt.length)$('aJadwal').insertAdjacentHTML('beforeend',`<p style="padding:10px 14px;color:var(--warn);font-size:14px;background:#fff">Belum punya tanggal jatuh tempo: ${tanpaJt.map(p=>esc(p.kode||p.k.nama)).join(', ')}. Isi lewat "Ubah syarat".</p>`);
+  const aktifK=DB.kar.filter(k=>k.aktif);
+  $('aWa').innerHTML=aktifK.map(k=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 180px;cursor:default"><span><b>${esc(C.judul(k.nama))}</b> <small style="color:var(--mute)">${esc(k.cabang||'KDS')}</small></span><input class="wa" data-id="${k.id}" inputmode="tel" placeholder="08…" value="${esc(k.hp?k.hp.replace(/^62/,'0'):'')}" data-awal="${esc(k.hp?k.hp.replace(/^62/,'0'):'')}" style="min-height:40px"></div>`).join('');
+  $('aLog').innerHTML=DB.plog.length?DB.plog.map(l=>{const p=DB.pin.find(x=>x.id===l.pinjaman_id);return `<div class="row" style="grid-template-columns:110px minmax(0,1fr) 120px;cursor:default"><span>${C.tgl(l.created_at)}</span><span>${esc(p?C.judul(p.k.nama)+' · '+(p.kode||'KDS'):'–')} · ${C.bln(l.periode)}${l.keterangan?'<br><small style="color:var(--mute)">'+esc(l.keterangan)+'</small>':''}</span><span>${l.status==='terkirim'?'<span class="chip ok">Terkirim</span>':l.status==='gagal'?'<span class="chip bad">Gagal</span>':'<span class="chip warn">Dilewati</span>'}</span></div>`}).join(''):'<p class="kosong">Belum ada pengingat yang dikirim.</p>'}
+$('aJadwal').onclick=e=>{const r=e.target.closest('.row[data-id]');if(r)laporan(r.dataset.id)};
+$('fAtur').onsubmit=async e=>{e.preventDefault();const hari=angka($('aHari').value);if(hari<1||hari>30){$('eA').textContent='Hari pengingat 1–30.';return}
+  const b=$('bAtur');b.disabled=true;b.textContent='Menyimpan…';$('eA').textContent='';
+  try{await q('/rest/v1/pengaturan?id=eq.1',{method:'PATCH',prefer:'return=minimal',body:{denda_terlambat:angka($('aDenda').value),hari_pengingat:hari,rekening:$('aRek').value.trim()||null,pengingat_aktif:$('aAktif').checked}});await muat();toast('Pengaturan tersimpan')}
+  catch(err){$('eA').textContent=err.message}finally{b.disabled=false;b.textContent='Simpan pengaturan'}};
+$('bTes').onclick=async()=>{const b=$('bTes');b.disabled=true;$('eTes').textContent='';
+  try{const r=await fetch(C.URL+'/functions/v1/pengingat-harian',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.KEY,Authorization:'Bearer '+await tok()},body:JSON.stringify({tes:true,hp:$('aTesHp').value})});const j=await r.json().catch(()=>({}));$('eTes').style.color=r.ok?'var(--ok)':'';$('eTes').textContent=j.pesan||('Gagal ('+r.status+')')}
+  catch(err){$('eTes').textContent=err.message}finally{b.disabled=false}};
+$('bWa').onclick=async()=>{const ubah=[...$('aWa').querySelectorAll('input.wa')].filter(i=>i.value.trim()!==i.dataset.awal);if(!ubah.length){toast('Tidak ada nomor yang diubah');return}
+  const norm=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d};
+  const salah=ubah.find(i=>i.value.trim()&&!/^628\d{7,12}$/.test(norm(i.value)));if(salah){salah.focus();toast('Nomor tidak valid: '+salah.value);return}
+  const b=$('bWa');b.disabled=true;b.textContent='Menyimpan…';let ok=0,gagal=[];
+  for(const i of ubah){try{await q('/rest/v1/karyawan?id=eq.'+i.dataset.id,{method:'PATCH',prefer:'return=minimal',body:{hp:i.value.trim()?norm(i.value):null}});ok++}catch(err){gagal.push(i.value+(/duplicate|unique/i.test(err.message)?' (sudah dipakai karyawan lain)':''))}}
+  await muat();b.disabled=false;b.textContent='Simpan nomor yang diubah';toast(`${ok} nomor tersimpan`+(gagal.length?`, gagal: ${gagal.join(', ')}`:''))};
 
 if(S)mulai().catch(()=>keluar());
 }

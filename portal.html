@@ -213,11 +213,11 @@ function busy(b,on,txt){b.disabled=on;if(txt)b.textContent=txt}
 /* ===== data contoh (fiktif), bentuknya sama dengan data asli ===== */
 function contoh(){
   const n=C.kini(),s=k=>C.ymStr(C.addM(n,k));
-  const A={kode:'KB 0112',produk:'kds',jaminan:'BPKB Honda Vario 125 · AD 4521 XY, diserahkan setelah lunas',tgl_pinjam:s(-8).slice(0,8)+'12',pokok_awal:19848000,tenor:23,metode:'flat',bunga_persen:1.2,bunga_bulanan:239043,pokok_bulanan:862957,cicilan:1102000,admin_bulanan:0,status:'aktif',posisi_per:s(-8),sisa_pokok_awal:19848000,bayar:[]};
-  for(let k=-7;k<0;k++)A.bayar.push({periode:s(k),jenis:'angsuran',pokok:862957,bunga:239043,admin:0,denda:0,cara:'potong_gaji'});
-  const B={kode:'KB 0098',produk:'dana_tunai',jaminan:'BPKB Honda BeAT 2019 · AD 2210 QB, disimpan di brankas cabang YOS',tgl_pinjam:s(-4).slice(0,8)+'03',pokok_awal:5000000,tenor:12,metode:'menurun',bunga_persen:3,bunga_bulanan:null,pokok_bulanan:416667,cicilan:null,admin_bulanan:0,status:'aktif',posisi_per:s(-4),sisa_pokok_awal:5000000,bayar:[]};
-  let sisa=5000000;for(let k=-3;k<0;k++){B.bayar.push({periode:s(k),jenis:'angsuran',pokok:416667,bunga:Math.round(sisa*.03),admin:0,denda:0,cara:'kasir'});sisa-=416667}
-  return {status:'aktif',hp:'6281234567890',karyawan:{nama:'Budi Santoso',cabang:'YOS'},pinjaman:[A,B]};
+  const A={jatuh_tempo_hari:12,kode:'KB 0112',produk:'kds',jaminan:'BPKB Honda Vario 125 · AD 4521 XY, diserahkan setelah lunas',tgl_pinjam:s(-8).slice(0,8)+'12',pokok_awal:19848000,tenor:23,metode:'flat',bunga_persen:1.2,bunga_bulanan:239043,pokok_bulanan:862957,cicilan:1102000,admin_bulanan:0,status:'aktif',posisi_per:s(-8),sisa_pokok_awal:19848000,bayar:[]};
+  for(let k=-7;k<=0;k++)A.bayar.push({periode:s(k),jenis:'angsuran',pokok:862957,bunga:239043,admin:0,denda:0,cara:'potong_gaji'});
+  const B={jatuh_tempo_hari:3,kode:'KB 0098',produk:'dana_tunai',jaminan:'BPKB Honda BeAT 2019 · AD 2210 QB, disimpan di brankas cabang YOS',tgl_pinjam:s(-4).slice(0,8)+'03',pokok_awal:5000000,tenor:12,metode:'menurun',bunga_persen:3,bunga_bulanan:null,pokok_bulanan:416667,cicilan:null,admin_bulanan:0,status:'aktif',posisi_per:s(-4),sisa_pokok_awal:5000000,bayar:[]};
+  let sisa=5000000;for(let k=-3;k<=0;k++){B.bayar.push({periode:s(k),jenis:'angsuran',pokok:416667,bunga:Math.round(sisa*.03),admin:0,denda:0,cara:'kasir'});sisa-=416667}
+  return {status:'aktif',hp:'6281234567890',denda_terlambat:25000,karyawan:{nama:'Budi Santoso',cabang:'YOS'},pinjaman:[A,B]};
 }
 
 /* ===== tampilan pinjaman ===== */
@@ -244,9 +244,9 @@ function renderNext(){const x=L[cur],p=x.p,h=x.h,n=h.next;
   const now=C.kini(),d=C.selisihBulan(now,C.ym(n.periode));
   $('nxK').textContent=h.angsuranKe!=null?`Ke-${h.angsuranKe+1} dari ${p.tenor}`:'';
   $('nxA').textContent=rp(n.total);
-  const cara=caraTerakhir(h);
-  $('nxD').textContent=C.bulan(n.periode)+(cara==='potong_gaji'?' · dipotong dari gaji (GreatDay)':cara==='kasir'?' · bayar di kasir':'');
-  $('nxC').textContent=d<0?'Belum tercatat':d===0?'Bulan ini':d===1?'Bulan depan':`${d} bulan lagi`;
+  const cara=caraTerakhir(h),dd=+(DATA.denda_terlambat||0);
+  $('nxD').textContent=(n.jatuh?'Jatuh tempo '+C.tgl(n.jatuh):C.bulan(n.periode))+(cara==='potong_gaji'?' · dipotong dari gaji (GreatDay)':cara==='kasir'?' · bayar di kasir':'')+(h.telatHari>0&&dd?' · denda '+rp(dd):'');
+  $('nxC').textContent=n.jatuh?(h.telatHari>0?`Terlambat ${h.telatHari} hari`:h.hariLagi===0?'Hari ini':`${h.hariLagi} hari lagi`):(d<0?'Belum tercatat':d===0?'Bulan ini':d===1?'Bulan depan':`${d} bulan lagi`);
   $('nxML').textContent='Rincian';
   $('nxM').innerHTML='Pokok '+rp(n.pokok)+'<br>Bunga '+rp(n.bunga)+(n.admin?'<br>Admin '+rp(n.admin):'');
   $('nxS').textContent=rp(h.sisa)}
@@ -254,7 +254,7 @@ const ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFBC0
 function renderTabs(){const x=L[cur],p=x.p,h=x.h;
   $('t0').innerHTML=h.lunas?'<p class="kosong">Pinjaman ini sudah lunas.</p>':h.alasan&&!h.rows.length?`<p class="kosong">${C.esc(h.alasan)}. Admin akan melengkapi jadwalnya.</p>`:
     `<table class="sched"><thead><tr><th>Bulan</th><th>Angsuran</th><th>Sisa pokok</th></tr></thead><tbody>`+h.rows.map(r=>`<tr><td>${C.bln(r.periode)}</td><td class="num">${rp(r.total)}</td><td class="num">${rp(r.sisa)}</td></tr>`).join('')+`</tbody></table>
-    <p class="note">Perkiraan dari syarat pinjaman Anda: pokok ${rp(h.P)}${p.tenor?' · '+p.tenor+' bulan':''} · ${C.esc(C.bungaLabel(p))}. Angka resmi mengikuti potongan tiap bulan.</p>`;
+    <p class="note">${p.jatuh_tempo_hari?'Jatuh tempo tiap tanggal '+p.jatuh_tempo_hari+'. '+(+(DATA.denda_terlambat||0)?'Lewat jatuh tempo dikenakan denda '+rp(+DATA.denda_terlambat)+'. ':''):''}Perkiraan dari syarat pinjaman Anda: pokok ${rp(h.P)}${p.tenor?' · '+p.tenor+' bulan':''} · ${C.esc(C.bungaLabel(p))}. Angka resmi mengikuti potongan tiap bulan.</p>`;
   const H=h.bayar.slice().reverse();
   $('t1').innerHTML='<ul class="hist">'+H.map(b=>{const t=+b.pokok+ +b.bunga+ +b.admin+ +b.denda;return `<li><span class="dot">${ICON}</span><div class="t"><b>${C.bulan(b.periode)} · ${C.JENIS[b.jenis]||b.jenis}</b><small>${b.cara?C.CARA[b.cara]:''}${b.tgl_bayar?' · '+C.tgl(b.tgl_bayar):''}</small><button class="kw" type="button" data-kw="${h.bayar.indexOf(b)}">Lihat kwitansi</button></div><div class="a num">${rp(t)}<small>Pokok ${rp(+b.pokok)}</small></div></li>`}).join('')+
     (h.pokokSebelum>0?`<li class="awal"><span class="dot"></span><div class="t"><b>Sebelum ${C.bulan(C.ymStr(C.addM(C.ym(p.posisi_per),1)))}</b><small>Ringkasan dari rekap admin</small></div><div class="a num">${rp(h.pokokSebelum)}<small>Pokok terbayar</small></div></li>`:'')+'</ul>'+
