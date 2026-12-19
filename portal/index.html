@@ -69,7 +69,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
     </form>
 
     <form class="panel" id="step2" novalidate hidden>
-      <label>Masukkan kode dari WhatsApp</label>
+      <label id="l2">Masukkan kode dari WhatsApp</label>
       <div class="otp" id="otp"><input inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"><input inputmode="numeric" maxlength="1" aria-label="Angka kode"></div>
       <div class="err" id="e2" role="alert"></div>
       <button class="btn gold w" type="submit" id="b2">Masuk</button>
@@ -164,7 +164,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
     <div class="wm"><b>CENTRAL SAKTI</b><b class="fin">FINANCE</b><small>Portal Nasabah</small></div>
     <a href="../">Website</a><button class="keluar" type="button">Keluar</button>
   </div></header>
-  <div class="demo" id="demoBar" hidden>Contoh tampilan · semua nama dan angka di halaman ini fiktif</div>
+  <div class="demo" id="demoBar" hidden>Akun demo · semua nama dan angka di halaman ini fiktif</div>
   <div class="wrap">
     <div class="hi"><h1 id="sapa"></h1><p id="sub"></p></div>
     <div class="grid">
@@ -201,7 +201,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 <script>
 {
 const C=window.CSF, $=id=>document.getElementById(id), rp=C.rp;
-const DEMO=new URLSearchParams(location.search).has('contoh'),PRATINJAU=new URLSearchParams(location.search).has('pratinjau');
+const URL_CONTOH=new URLSearchParams(location.search).has('contoh'),DEMO_HP='6280012345678',DEMO_KODE='12345';let DEMO=URL_CONTOH;const PRATINJAU=new URLSearchParams(location.search).has('pratinjau');
 const KEY='csf-portal-token';
 let TOKEN=null, HP='', DATA=null, cur=0, tab=0, tunggu=0;
 try{TOKEN=sessionStorage.getItem(KEY)}catch(_){}
@@ -291,10 +291,11 @@ $('howB').onclick=()=>{const {h}=L[cur],c=caraTerakhir(h);modal('Cara bayar angs
 /* ===== masuk: OTP WhatsApp ===== */
 const boxes=[...$('otp').querySelectorAll('input')];
 boxes.forEach((b,i)=>{b.addEventListener('input',()=>{const v=b.value.replace(/\D/g,'');if(v.length>1){v.slice(0,6).split('').forEach((c,j)=>{if(boxes[j])boxes[j].value=c});boxes[Math.min(5,v.length-1)].focus();return}b.value=v;if(v&&boxes[i+1])boxes[i+1].focus()});b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus()})});
+function kotak(){const n=DEMO?DEMO_KODE.length:6;$('l2').textContent=DEMO?'Masukkan kode akun demo':'Masukkan kode dari WhatsApp';boxes.forEach((x,i)=>x.hidden=i>=n);$('otp').style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'}
 function normal(v){let d=v.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d}
 function hitungUlang(){clearInterval(tunggu);let t=60;$('ulang').disabled=true;$('ulang').textContent='Kirim ulang (60)';tunggu=setInterval(()=>{t--;if(t<=0){clearInterval(tunggu);$('ulang').disabled=false;$('ulang').textContent='Kirim ulang'}else $('ulang').textContent=`Kirim ulang (${t})`},1000)}
 async function kirim(){const b=$('b1');
-  if(DEMO){panel('step2');$('h2').innerHTML='Mode contoh: kode <b>123456</b>.';boxes[0].focus();return true}
+  if(DEMO){panel('step2');$('h2').innerHTML='Akun demo: kode <b>'+DEMO_KODE+'</b>.';boxes.forEach(x=>x.value='');boxes[0].focus();return true}
   busy(b,true,'Mengirim…');$('e1').textContent='';
   try{const r=await fetch(C.URL+'/functions/v1/portal-otp',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.KEY},body:JSON.stringify({hp:HP})});
     const j=await r.json().catch(()=>({}));
@@ -302,13 +303,13 @@ async function kirim(){const b=$('b1');
     panel('step2');$('h2').textContent='Kode dikirim ke WhatsApp '+HP.replace(/^62/,'0')+'. Berlaku 5 menit.';boxes.forEach(x=>x.value='');boxes[0].focus();hitungUlang();return true}
   catch(_){$('e1').textContent='Tidak tersambung ke server. Periksa internet Anda.';return false}
   finally{busy(b,false,'Kirim kode lewat WhatsApp')}}
-$('step1').addEventListener('submit',e=>{e.preventDefault();HP=normal($('hp').value);
+$('step1').addEventListener('submit',e=>{e.preventDefault();HP=normal($('hp').value);DEMO=URL_CONTOH||HP===DEMO_HP;kotak();
   if(!/^628\d{7,12}$/.test(HP)){$('e1').textContent='Nomor WhatsApp diawali 08, 10–13 angka.';return}kirim()});
 $('ulang').onclick=()=>{$('e2').textContent='';kirim()};
 $('ganti').onclick=()=>{panel('step1');$('hp').focus()};
 $('step2').addEventListener('submit',async e=>{e.preventDefault();const code=boxes.map(b=>b.value).join('');
+  if(DEMO){if(code!==DEMO_KODE){$('e2').textContent='Kode salah. Kode akun demo: '+DEMO_KODE+'.';return}tampil(contoh());return}
   if(!/^\d{6}$/.test(code)){$('e2').textContent='Masukkan 6 angka kode.';return}
-  if(DEMO){if(code!=='123456'){$('e2').textContent='Kode salah. Mode contoh: 123456.';return}tampil(contoh());return}
   const b=$('b2');busy(b,true,'Memeriksa…');$('e2').textContent='';
   try{const j=await C.api('/rest/v1/rpc/portal_otp_verifikasi',{method:'POST',body:{p_hp:HP,p_kode:code}});
     if(!j.ok){$('e2').textContent=j.pesan;boxes.forEach(x=>x.value='');boxes[0].focus();return}
@@ -332,10 +333,10 @@ $('daftar').addEventListener('submit',async e=>{e.preventDefault();const nama=$(
   catch(err){$('e3').textContent=err.message}finally{busy(b,false,'Kirim pendaftaran')}});
 $('tCek').onclick=()=>muat();
 async function keluar(habis){if(TOKEN&&!DEMO){try{await C.api('/rest/v1/rpc/portal_keluar',{method:'POST',body:{p_token:TOKEN}})}catch(_){}}
-  TOKEN=null;try{sessionStorage.removeItem(KEY)}catch(_){}boxes.forEach(b=>b.value='');panel('step1');if(habis===true)$('e1').textContent='Sesi sudah habis. Silakan masuk lagi.'}
+  TOKEN=null;try{sessionStorage.removeItem(KEY)}catch(_){}DEMO=URL_CONTOH;kotak();boxes.forEach(b=>b.value='');panel('step1');if(habis===true)$('e1').textContent='Sesi sudah habis. Silakan masuk lagi.'}
 document.querySelectorAll('.keluar').forEach(b=>b.onclick=()=>keluar());
 
-if(DEMO){$('hp').value='0812 3456 7890';$('b1').textContent='Kirim kode (contoh)'}
+if(DEMO){$('hp').value='0800 1234 5678';$('b1').textContent='Masuk akun demo'}
 else if(PRATINJAU){let x=null;try{x=JSON.parse(localStorage.getItem('csf-pratinjau')||'null');localStorage.removeItem('csf-pratinjau')}catch(_){}
   if(x&&x.d&&Date.now()-x.t<5*60e3){tampil(x.d);document.querySelectorAll('.keluar').forEach(b=>{b.textContent='Kembali ke admin';b.onclick=()=>{location.href='../admin/'}})}
   else{panel('step1');$('e1').textContent='Pratinjau hanya bisa dibuka dari halaman admin (tombol "Lihat di portal").'}}
