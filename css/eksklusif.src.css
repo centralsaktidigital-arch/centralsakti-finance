@@ -358,3 +358,5 @@ h2{font-size:clamp(32px,3.8vw,50px)}
 }
 @media(max-width:600px){.float{display:none}.stage{height:min(60vw,250px)}.stage .fb{width:min(46%,180px)}}
 @media(max-width:600px){.stage{height:min(56vw,240px)}}
+.kontak.owner{margin-top:-6px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
+.kontak.owner small{opacity:1;color:var(--mute)}

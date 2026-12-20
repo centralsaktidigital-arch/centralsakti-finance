@@ -322,3 +322,5 @@
 :root .stage{height:min(60vw,250px)}
 :root .stage .fb{width:min(46%,180px)}}
 @media(max-width:600px){:root .stage{height:min(56vw,240px)}}
+:root .kontak.owner{margin-top:-6px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
+:root .kontak.owner small{opacity:1;color:var(--mute)}
