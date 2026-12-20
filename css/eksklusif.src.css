@@ -317,3 +317,44 @@ h2{font-size:clamp(32px,3.8vw,50px)}
 @media(max-width:560px){.bchart .ax{font-size:22px}.bchart .pf,.bchart .pm{stroke-width:4.5}.btab{font-size:13px}.btab th[scope=row]{font-size:13px}}
 .kat{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
 @media(max-width:760px){.kat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ===== buka-tutup ketentuan dan syarat ===== */
+.lipat{margin-top:30px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.lipat>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:16px clamp(18px,2.4vw,26px);cursor:pointer}
+.lipat>summary::-webkit-details-marker{display:none}
+.lipat>summary b{display:block;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.lipat>summary small{display:block;margin-top:3px;font-size:14px;color:var(--mute);line-height:1.45}
+.lipat>summary i{flex:none;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--gold);background:linear-gradient(var(--navyt),var(--navyt)) center/12px 1.5px no-repeat,linear-gradient(var(--navyt),var(--navyt)) center/1.5px 12px no-repeat;transition:transform .3s}
+.lipat[open]>summary i{transform:rotate(45deg)}
+.lipat[open]>summary{border-bottom:1px solid var(--line)}
+.lipat>summary:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:22px}
+.lipat .cmp{margin:0;border:0;border-radius:0;box-shadow:none}
+.lipat .req{margin:0;padding:clamp(14px,2vw,22px)}
+.lipat .req>div{box-shadow:none}
+
+/* ===== tombol musik tidak menutupi layar pertama ===== */
+.mus{transition:opacity .35s,transform .35s}
+.mus.off{opacity:0;transform:translateY(16px);pointer-events:none}
+
+/* ===== layar pertama di HP: judul dan tombol utama langsung terlihat ===== */
+@media(max-width:600px){
+  .hero .g{gap:4px}
+  .stage{height:min(56vw,232px)}
+  .stage .fb{width:min(44%,170px)}
+  .float{bottom:8px;padding:9px 12px 9px 9px;gap:10px;border-radius:14px}
+  .float .ic3{width:36px;height:36px}
+  .float small{font-size:11.5px}.float b{font-size:19px}.float span{font-size:11.5px}
+  .tag{margin-top:6px;font-size:13px;padding:6px 13px 6px 7px}
+  .hero h1{font-size:clamp(32px,9vw,37px);margin-top:14px}
+  .hero .sub{font-size:15.5px;line-height:1.6;margin-top:12px}
+}
+
+/* ===== filosofi lebih ringkas di HP ===== */
+@media(max-width:560px){
+  .seal{max-width:210px}
+  .pilar{grid-template-columns:1fr 1fr;gap:0 16px}
+  .pilar>div{padding:16px 0}
+  .pilar h3{font-size:18px}.pilar p{font-size:14px;line-height:1.5}
+}
+@media(max-width:600px){.float{display:none}.stage{height:min(60vw,250px)}.stage .fb{width:min(46%,180px)}}
+@media(max-width:600px){.stage{height:min(56vw,240px)}}

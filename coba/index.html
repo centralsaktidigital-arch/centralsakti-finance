@@ -301,7 +301,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
   <div class="wrap">
     <p class="eyebrow rv"><b>04</b> Ketentuan</p><h2 class="rv">Detail <em>produk</em></h2>
     <p class="lead rv">Semua ketentuan di bawah juga tertulis di akad sebelum Anda tanda tangan.</p>
-    <table class="cmp stack rv">
+    <details class="lipat rv" data-buka-desktop>
+      <summary><span><b>Lihat semua ketentuan</b><small>Plafon, tenor, bunga, biaya admin, jaminan, cara bayar, telat bayar, pelunasan</small></span><i aria-hidden="true"></i></summary>
+    <table class="cmp stack">
       <thead><tr><th>Ketentuan</th><th>Dana Tunai BPKB</th><th>KDS Motor Honda</th></tr></thead>
       <tbody>
         <tr><td>Untuk siapa</td><td>Karyawan dan rekanan Central Sakti</td><td>Karyawan dan rekanan yang membeli motor Honda di Central Sakti</td></tr>
@@ -316,6 +318,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
         <tr><td>Pelunasan cepat</td><td colspan="2" data-l="Keduanya">Bisa kapan saja; ketentuan biayanya tertulis di akad.</td></tr>
       </tbody>
     </table>
+    </details>
   </div>
 </section>
 
@@ -338,11 +341,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
       <div class="step"><i>4</i><h3>Cair / motor diantar</h3><p>Dana ditransfer atau motor KDS dibawa pulang. Angsuran mulai bulan berikutnya.</p></div>
     </div>
     <p class="eyebrow rv" style="margin-top:clamp(56px,7vw,88px)"><b>06</b> Dokumen</p><h2 id="syarat" class="rv">Syarat <em>dokumen</em></h2>
+    <details class="lipat rv" data-buka-desktop>
+      <summary><span><b>Lihat syarat dokumen</b><small>Karyawan, rekanan, dan tambahan untuk dana tunai BPKB</small></span><i aria-hidden="true"></i></summary>
     <div class="req stg">
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></span>Karyawan</h3><ul><li>KTP dan Kartu Keluarga</li><li>ID karyawan Central Sakti Group</li><li>Slip gaji terakhir</li><li>Persetujuan atasan / PIC cabang</li><li>Surat permohonan pinjaman</li></ul></div>
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-team"/></svg></span>Rekanan</h3><ul><li>KTP dan Kartu Keluarga</li><li>NIB atau surat keterangan usaha</li><li>Rekening koran 3 bulan terakhir</li><li>Rekomendasi kepala cabang Central Sakti</li></ul></div>
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>Tambahan dana tunai</h3><ul><li>BPKB asli atas nama sendiri atau pasangan</li><li>STNK dengan pajak aktif</li><li>Motor dibawa untuk cek fisik</li></ul></div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -395,19 +401,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
   </div>
 </section>
 
-<section class="band dirut" id="direktur">
-  <div class="kawung" aria-hidden="true"></div>
-  <div class="wrap dg">
-    <figure class="potret rv"><div class="mono"><b>LMK</b><span>Foto menyusul</span></div></figure>
-    <div class="pesan">
-      <p class="eyebrow rv"><b>09</b> Pesan Direktur Utama</p>
-      <blockquote class="rv"><p>Central Sakti tumbuh karena kerja keras orang-orang di dalamnya. Central Sakti Finance kami hadirkan supaya setiap karyawan dan rekanan bisa memenuhi kebutuhannya dengan cara yang <em>jujur, ringan, dan bermartabat</em>. Bagi kami, kepercayaan adalah aset yang paling berharga, dan kami menjaganya di setiap akad.</p></blockquote>
-      <div class="ttd rv"><span class="tulis" aria-hidden="true">Lia Megawati</span><b>Lia Megawati Kuswanto</b><span>Direktur Utama, Central Sakti Group</span></div>
-      <p class="induk rv"><svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>Central Sakti Finance adalah unit pembiayaan di bawah Central Sakti Group.</p>
-    </div>
-  </div>
-</section>
-
 <style>
 .apply{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--sh)}
 .apply .side{position:relative;overflow:hidden;color:#fff;padding:clamp(26px,3.4vw,46px);display:flex;flex-direction:column;gap:18px;background:radial-gradient(70% 50% at 100% 0%,rgba(201,162,76,.25),transparent 70%),linear-gradient(160deg,#17346f,#0a1a40)}.apply .side>*{position:relative}.apply .side .kawung{position:absolute;inset:0;opacity:.07}.apply .side h2{color:#fff}.apply .side .lead{color:#c6d0e4;margin:0}
@@ -424,7 +417,7 @@ form textarea{min-height:96px;resize:vertical}form input:focus,form select:focus
 <section class="band soft" id="ajukan">
   <div class="wrap apply rv">
     <div class="side"><div class="kawung" aria-hidden="true"></div>
-      <p class="eyebrow"><b>10</b> Pengajuan</p><h2>Ajukan lewat <em>WhatsApp</em></h2>
+      <p class="eyebrow"><b>09</b> Pengajuan</p><h2>Ajukan lewat <em>WhatsApp</em></h2>
       <p class="lead">Isi data singkat. Pesan untuk admin kami tersusun otomatis, lengkap dengan simulasi Anda.</p>
       <div class="sumbox"><b>Simulasi terlampir</b><span id="sumTxt"></span></div>
       <p class="sumbox" style="border-style:dashed"><b>Sudah jadi nasabah?</b><a href="../portal/" style="color:#fff;font-weight:700">Cek sisa angsuran di Portal Nasabah →</a></p>
@@ -459,7 +452,7 @@ footer{position:relative;overflow:hidden;background:#06112b;color:#c6d0e4;paddin
 </style>
 <section class="band" id="faq">
   <div class="wrap">
-    <p class="eyebrow rv"><b>11</b> FAQ</p><h2 class="rv">Pertanyaan yang <em>sering diajukan</em></h2>
+    <p class="eyebrow rv"><b>10</b> FAQ</p><h2 class="rv">Pertanyaan yang <em>sering diajukan</em></h2>
     <div class="faq rv">
       <details><summary>Apa beda bunga flat dan bunga menurun?</summary><p>Bunga flat dihitung dari pokok awal, jadi angsuran sama tiap bulan. Bunga menurun dihitung tiap 30 hari dari sisa pokok: pokok dibayar sama rata, bunganya mengecil, sehingga angsuran turun setiap bulan.</p></details>
       <details><summary>Contoh hitungan bunga menurun?</summary><p>Pinjaman Rp4.000.000, 8 bulan, bunga 2% menurun: pokok Rp500.000 per bulan. Bulan ke-1 bunga Rp80.000 (angsuran Rp580.000), bulan ke-2 Rp70.000 (Rp570.000), dan seterusnya sampai bulan ke-8 Rp10.000 (Rp510.000). Total bunga Rp360.000.</p></details>
@@ -474,7 +467,7 @@ footer{position:relative;overflow:hidden;background:#06112b;color:#c6d0e4;paddin
 
 <section class="band soft" id="privasi">
   <div class="wrap">
-    <p class="eyebrow rv"><b>12</b> Privasi</p><h2 class="rv">Privasi dan pengaduan</h2>
+    <p class="eyebrow rv"><b>11</b> Privasi</p><h2 class="rv">Privasi dan pengaduan</h2>
     <div class="priv">
       <div class="rv">
         <h3>Pemberitahuan privasi</h3>
@@ -730,7 +723,8 @@ function hero3D(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!au.paused)au.pause()});
   setTimeout(()=>btn.classList.remove('wide'),7000)}
 {const s3=document.createElement('script');s3.src='../js/three.min.js';s3.onload=hero3D;document.body.append(s3)}
-if('IntersectionObserver' in window){const fab=document.querySelector('.fab');new IntersectionObserver(([en])=>fab.classList.toggle('off',en.isIntersecting),{threshold:.35}).observe($('beranda'))}
+if('IntersectionObserver' in window){const fab=document.querySelector('.fab'),mus=$('music'),au=$('song');let diHero=true;const set=()=>mus.classList.toggle('off',diHero&&au.paused);au.addEventListener('play',set);au.addEventListener('pause',set);new IntersectionObserver(([en])=>{diHero=en.isIntersecting;fab.classList.toggle('off',diHero);set()},{threshold:.35}).observe($('beranda'))}
+if(matchMedia('(min-width:900px)').matches)document.querySelectorAll('details[data-buka-desktop]').forEach(d=>d.open=true);
 if(!RM&&'IntersectionObserver' in window){document.documentElement.classList.add('js');
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -6% 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el))}
