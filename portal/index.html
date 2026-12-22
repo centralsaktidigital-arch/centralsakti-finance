@@ -201,7 +201,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;color:
 <script>
 {
 const C=window.CSF, $=id=>document.getElementById(id), rp=C.rp;
-const URL_CONTOH=new URLSearchParams(location.search).has('contoh'),DEMO_HP='6280012345678',DEMO_KODE='12345';let DEMO=URL_CONTOH;const PRATINJAU=new URLSearchParams(location.search).has('pratinjau');
+const URL_CONTOH=new URLSearchParams(location.search).has('contoh'),DEMO_HP=['6289659158578','62811295886'],DEMO_KODE='12345';let DEMO=URL_CONTOH;const PRATINJAU=new URLSearchParams(location.search).has('pratinjau');
 const KEY='csf-portal-token';
 let TOKEN=null, HP='', DATA=null, cur=0, tab=0, tunggu=0;
 try{TOKEN=sessionStorage.getItem(KEY)}catch(_){}
@@ -303,7 +303,7 @@ async function kirim(){const b=$('b1');
     panel('step2');$('h2').textContent='Kode dikirim ke WhatsApp '+HP.replace(/^62/,'0')+'. Berlaku 5 menit.';boxes.forEach(x=>x.value='');boxes[0].focus();hitungUlang();return true}
   catch(_){$('e1').textContent='Tidak tersambung ke server. Periksa internet Anda.';return false}
   finally{busy(b,false,'Kirim kode lewat WhatsApp')}}
-$('step1').addEventListener('submit',e=>{e.preventDefault();HP=normal($('hp').value);DEMO=URL_CONTOH||HP===DEMO_HP;kotak();
+$('step1').addEventListener('submit',e=>{e.preventDefault();HP=normal($('hp').value);DEMO=URL_CONTOH||DEMO_HP.includes(HP);kotak();
   if(!/^628\d{7,12}$/.test(HP)){$('e1').textContent='Nomor WhatsApp diawali 08, 10–13 angka.';return}kirim()});
 $('ulang').onclick=()=>{$('e2').textContent='';kirim()};
 $('ganti').onclick=()=>{panel('step1');$('hp').focus()};
@@ -336,7 +336,7 @@ async function keluar(habis){if(TOKEN&&!DEMO){try{await C.api('/rest/v1/rpc/port
   TOKEN=null;try{sessionStorage.removeItem(KEY)}catch(_){}DEMO=URL_CONTOH;kotak();boxes.forEach(b=>b.value='');panel('step1');if(habis===true)$('e1').textContent='Sesi sudah habis. Silakan masuk lagi.'}
 document.querySelectorAll('.keluar').forEach(b=>b.onclick=()=>keluar());
 
-if(DEMO){$('hp').value='0800 1234 5678';$('b1').textContent='Masuk akun demo'}
+if(DEMO){$('hp').value='0811 295 886';$('b1').textContent='Masuk akun demo'}
 else if(PRATINJAU){let x=null;try{x=JSON.parse(localStorage.getItem('csf-pratinjau')||'null');localStorage.removeItem('csf-pratinjau')}catch(_){}
   if(x&&x.d&&Date.now()-x.t<5*60e3){tampil(x.d);document.querySelectorAll('.keluar').forEach(b=>{b.textContent='Kembali ke admin';b.onclick=()=>{location.href='../admin/'}})}
   else{panel('step1');$('e1').textContent='Pratinjau hanya bisa dibuka dari halaman admin (tombol "Lihat di portal").'}}
