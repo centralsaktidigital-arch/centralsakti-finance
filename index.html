@@ -33,7 +33,7 @@ p{margin:0;text-wrap:pretty}img{display:block;max-width:100%;height:auto}.wrap{m
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:14px 16px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-weight:500}.stack td:first-child{padding-inline-start:0!important;font-size:16px;width:auto!important;margin-bottom:4px}.stack td:first-child::before{display:none}.stack td:empty{display:none}}
 </style>
-<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/eksklusif.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -142,7 +142,7 @@ p{margin:0;text-wrap:pretty}img{display:block;max-width:100%;height:auto}.wrap{m
 </style>
 <section class="band show">
   <div class="wrap g">
-    <div class="pframe" id="pframe"><img src="img/hero.jpg" width="1600" height="900" alt="Nasabah membawa helm di samping motor Honda bersama staf Central Sakti Finance yang memegang tablet simulasi kredit di showroom" loading="lazy"></div>
+    <div class="pframe" id="pframe"><img src="img/hero.jpg" width="1600" height="900" alt="Staf Central Sakti Finance memegang tablet berisi langkah simulasi kredit, persyaratan, verifikasi, dan persetujuan, di samping nasabah yang membawa helm dan motor Honda di showroom" loading="lazy"></div>
     <div>
       <p class="eyebrow rv">Tatap muka</p><h2 class="rv">Dilayani langsung <em>di showroom</em></h2>
       <p class="lead rv">Bukan aplikasi tanpa wajah. Staf Central Sakti Finance menghitung, menjelaskan, dan menyiapkan akad bersama Anda di dealer.</p>
@@ -243,6 +243,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
       <div class="pane" id="p-kds" role="tabpanel" aria-labelledby="t-kds" hidden>
         <div class="inputs">
           <div class="f"><div class="row"><label for="kMod">Pilih motor Honda</label></div><select id="kMod" class="sel"></select></div>
+          <div class="f" id="kVarF"><div class="row"><label for="kVar">Varian</label></div><select id="kVar" class="sel"></select></div>
           <div class="f"><div class="row"><label for="kOtr">Harga OTR motor</label></div><div class="box"><span>Rp</span><input id="kOtr" inputmode="numeric" value="24.810.000"></div>
             <input type="range" id="kOtrR" min="15000000" max="80000000" step="500000" value="24810000" aria-label="Geser harga OTR"><div class="ends"><span>Rp15 jt</span><span>Rp80 jt</span></div></div>
           <div class="f"><div class="row"><label for="kDp">Uang muka (DP)</label><div class="val" id="kDpO"></div></div>
@@ -257,6 +258,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
           <p class="note">Belum termasuk asuransi dan biaya admin.</p>
           <a class="btn gold" href="#ajukan">Ajukan dengan simulasi ini</a>
         </div>
+      </div>
+      <div class="banding" id="banding">
+        <div class="bhead"><h3>Bandingkan bunga flat dan menurun</h3><p class="note" id="bInfo"></p></div>
+        <div class="bgrid">
+          <figure class="bchart"><svg id="bSvg" viewBox="0 0 640 280" role="img" aria-labelledby="bCap"></svg><figcaption id="bCap"><span class="lg lf">Flat</span><span class="lg lm">Menurun</span><span class="lgx">Angsuran per bulan</span></figcaption></figure>
+          <div class="bwrap"><table class="btab"><thead><tr><th scope="col"><span class="sr">Rincian</span></th><th scope="col">Flat<small id="bRf"></small></th><th scope="col">Menurun<small id="bRm"></small></th></tr></thead><tbody id="bBody"></tbody></table></div>
+        </div>
+        <p class="note" id="bNote"></p>
       </div>
       <details class="sched" id="sched"><summary>Lihat jadwal angsuran per 30 hari</summary><div class="scroll"><table><thead><tr><th>Ke-</th><th>Jatuh tempo</th><th>Sisa pokok</th><th>Pokok</th><th>Bunga</th><th>Angsuran</th></tr></thead><tbody id="schedB"></tbody></table></div></details>
     </div>
@@ -273,9 +282,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 <section class="band" id="motor">
   <div class="wrap">
     <p class="eyebrow rv"><b>03</b> Motor Honda 2026</p><h2 class="rv">KDS khusus <em>motor Honda</em></h2>
-    <p class="lead rv">Line-up resmi Astra Honda Motor 2026. Ketuk salah satu model untuk langsung menghitung cicilan KDS-nya.</p>
-    <div class="lu" id="lu"></div>
-    <p class="note" style="margin-top:18px">Harga "mulai" = OTR DKI Jakarta dari Astra Honda Motor per 5 November 2026. Harga di cabang bisa berbeda.</p>
+    <p class="lead rv">Line-up resmi Astra Honda Motor 2026. Ketuk motornya untuk langsung menghitung cicilan KDS, lalu pilih variannya di simulasi.</p>
+    <div class="katbar rv"><div class="kf" id="kf" role="group" aria-label="Jenis motor"><button type="button" data-g="" aria-pressed="true">Semua</button><button type="button" data-g="Matic" aria-pressed="false">Matic</button><button type="button" data-g="Sport" aria-pressed="false">Sport</button><button type="button" data-g="Cub" aria-pressed="false">Cub</button></div>
+      <label class="kq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="kq" type="search" placeholder="Cari model, misal Vario" aria-label="Cari model motor Honda"></label></div>
+    <div class="kat" id="lu" aria-live="polite"></div>
+    <p class="kosong" id="kKosong" hidden>Model tidak ditemukan. Coba nama lain, atau pilih "Lainnya" di simulasi lalu isi harga sendiri.</p>
+    <p class="note" style="margin-top:18px">Foto dan harga "mulai" dari situs resmi PT Astra Honda Motor (astra-honda.com): harga OTR DKI Jakarta per 5 November 2026. Harga di cabang Solo–Wonogiri bisa berbeda; admin akan mengonfirmasi harga final.</p>
   </div>
 </section>
 
@@ -288,7 +300,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
   <div class="wrap">
     <p class="eyebrow rv"><b>04</b> Ketentuan</p><h2 class="rv">Detail <em>produk</em></h2>
     <p class="lead rv">Semua ketentuan di bawah juga tertulis di akad sebelum Anda tanda tangan.</p>
-    <table class="cmp stack rv">
+    <details class="lipat rv" data-buka-desktop>
+      <summary><span><b>Lihat semua ketentuan</b><small>Plafon, tenor, bunga, biaya admin, jaminan, cara bayar, telat bayar, pelunasan</small></span><i aria-hidden="true"></i></summary>
+    <table class="cmp stack">
       <thead><tr><th>Ketentuan</th><th>Dana Tunai BPKB</th><th>KDS Motor Honda</th></tr></thead>
       <tbody>
         <tr><td>Untuk siapa</td><td>Karyawan dan rekanan Central Sakti</td><td>Karyawan dan rekanan yang membeli motor Honda di Central Sakti</td></tr>
@@ -303,6 +317,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
         <tr><td>Pelunasan cepat</td><td colspan="2" data-l="Keduanya">Bisa kapan saja; ketentuan biayanya tertulis di akad.</td></tr>
       </tbody>
     </table>
+    </details>
   </div>
 </section>
 
@@ -325,11 +340,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
       <div class="step"><i>4</i><h3>Cair / motor diantar</h3><p>Dana ditransfer atau motor KDS dibawa pulang. Angsuran mulai bulan berikutnya.</p></div>
     </div>
     <p class="eyebrow rv" style="margin-top:clamp(56px,7vw,88px)"><b>06</b> Dokumen</p><h2 id="syarat" class="rv">Syarat <em>dokumen</em></h2>
+    <details class="lipat rv" data-buka-desktop>
+      <summary><span><b>Lihat syarat dokumen</b><small>Karyawan, rekanan, dan tambahan untuk dana tunai BPKB</small></span><i aria-hidden="true"></i></summary>
     <div class="req stg">
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></span>Karyawan</h3><ul><li>KTP dan Kartu Keluarga</li><li>ID karyawan Central Sakti Group</li><li>Slip gaji terakhir</li><li>Persetujuan atasan / PIC cabang</li><li>Surat permohonan pinjaman</li></ul></div>
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-team"/></svg></span>Rekanan</h3><ul><li>KTP dan Kartu Keluarga</li><li>NIB atau surat keterangan usaha</li><li>Rekening koran 3 bulan terakhir</li><li>Rekomendasi kepala cabang Central Sakti</li></ul></div>
       <div class="rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>Tambahan dana tunai</h3><ul><li>BPKB asli atas nama sendiri atau pasangan</li><li>STNK dengan pajak aktif</li><li>Motor dibawa untuk cek fisik</li></ul></div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -382,19 +400,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
   </div>
 </section>
 
-<section class="band dirut" id="direktur">
-  <div class="kawung" aria-hidden="true"></div>
-  <div class="wrap dg">
-    <figure class="potret rv"><div class="mono"><b>LMK</b><span>Foto menyusul</span></div></figure>
-    <div class="pesan">
-      <p class="eyebrow rv"><b>09</b> Pesan Direktur Utama</p>
-      <blockquote class="rv"><p>Central Sakti tumbuh karena kerja keras orang-orang di dalamnya. Central Sakti Finance kami hadirkan supaya setiap karyawan dan rekanan bisa memenuhi kebutuhannya dengan cara yang <em>jujur, ringan, dan bermartabat</em>. Bagi kami, kepercayaan adalah aset yang paling berharga, dan kami menjaganya di setiap akad.</p></blockquote>
-      <div class="ttd rv"><span class="tulis" aria-hidden="true">Lia Megawati</span><b>Lia Megawati Kuswanto</b><span>Direktur Utama, Central Sakti Group</span></div>
-      <p class="induk rv"><svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>Central Sakti Finance adalah unit pembiayaan di bawah Central Sakti Group.</p>
-    </div>
-  </div>
-</section>
-
 <style>
 .apply{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--sh)}
 .apply .side{position:relative;overflow:hidden;color:#fff;padding:clamp(26px,3.4vw,46px);display:flex;flex-direction:column;gap:18px;background:radial-gradient(70% 50% at 100% 0%,rgba(201,162,76,.25),transparent 70%),linear-gradient(160deg,#17346f,#0a1a40)}.apply .side>*{position:relative}.apply .side .kawung{position:absolute;inset:0;opacity:.07}.apply .side h2{color:#fff}.apply .side .lead{color:#c6d0e4;margin:0}
@@ -411,7 +416,7 @@ form textarea{min-height:96px;resize:vertical}form input:focus,form select:focus
 <section class="band soft" id="ajukan">
   <div class="wrap apply rv">
     <div class="side"><div class="kawung" aria-hidden="true"></div>
-      <p class="eyebrow"><b>10</b> Pengajuan</p><h2>Ajukan lewat <em>WhatsApp</em></h2>
+      <p class="eyebrow"><b>09</b> Pengajuan</p><h2>Ajukan lewat <em>WhatsApp</em></h2>
       <p class="lead">Isi data singkat. Pesan untuk admin kami tersusun otomatis, lengkap dengan simulasi Anda.</p>
       <div class="sumbox"><b>Simulasi terlampir</b><span id="sumTxt"></span></div>
       <p class="sumbox" style="border-style:dashed"><b>Sudah jadi nasabah?</b><a href="portal/" style="color:#fff;font-weight:700">Cek sisa angsuran di Portal Nasabah →</a></p>
@@ -421,13 +426,14 @@ form textarea{min-height:96px;resize:vertical}form input:focus,form select:focus
       <div><label for="fNama">Nama lengkap</label><input id="fNama" autocomplete="name"><div class="err" id="eNama"></div></div>
       <div><label for="fWa">No. WhatsApp</label><input id="fWa" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx"><div class="err" id="eWa"></div></div>
       <div><label for="fProd">Layanan</label><select id="fProd"><option>Dana tunai BPKB</option><option>KDS kredit motor</option></select></div>
-      <div><label for="fStat">Status</label><select id="fStat"><option>Karyawan Central Sakti</option><option>Rekanan Central Sakti</option></select></div>
-      <div><label for="fCab">Cabang / unit kerja</label><select id="fCab"></select></div>
+      <div><label for="fStat">Status</label><select id="fStat" required><option value="" selected disabled>Pilih status…</option><option>Karyawan Central Sakti</option><option>Rekanan Central Sakti</option></select><div class="err" id="eStat"></div></div>
+      <div><label for="fCab">Cabang / unit kerja</label><select id="fCab" required></select><div class="err" id="eCab"></div></div>
       <div><label for="fJab">Jabatan / nama usaha</label><input id="fJab" placeholder="Marketing, kasir, CV …"></div>
-      <div class="full"><label for="fMotor">Motor (tipe &amp; tahun)</label><input id="fMotor" placeholder="Honda Vario 125, 2021"></div>
+      <div class="full"><label for="fMotor" id="lMotor">Motor (tipe &amp; tahun)</label><input id="fMotor" placeholder="Honda Vario 125, 2021"></div>
       <div class="full"><label for="fCat">Keperluan dana / catatan</label><textarea id="fCat" placeholder="Contoh: biaya sekolah, modal usaha"></textarea></div>
-      <div class="full"><button class="btn" type="submit" style="width:100%">Kirim Pengajuan</button></div>
-      <div class="res" id="res" aria-live="polite"><b>Pesan siap dikirim</b><pre id="msg"></pre><div class="acts" id="acts"></div></div>
+      <div class="full ck"><label><input type="checkbox" id="fOk"> <span>Saya sudah membaca <a href="#privasi">pemberitahuan privasi</a> dan setuju data ini dikirim ke admin Central Sakti Finance lewat WhatsApp untuk diverifikasi.</span></label><div class="err" id="eOk"></div></div>
+      <div class="full"><button class="btn" type="submit" style="width:100%">Tinjau pesan</button><p class="note" style="margin-top:8px">Pesan belum terkirim sampai Anda menekan "Kirim di WhatsApp". Jangan kirim foto KTP atau BPKB lewat formulir ini; dokumen diperiksa langsung di cabang.</p></div>
+      <div class="res" id="res" aria-live="polite"><b>Periksa pesan Anda sebelum dikirim</b><pre id="msg"></pre><div class="acts" id="acts"></div></div>
     </form>
   </div>
 </section>
@@ -445,10 +451,10 @@ footer{position:relative;overflow:hidden;background:#06112b;color:#c6d0e4;paddin
 </style>
 <section class="band" id="faq">
   <div class="wrap">
-    <p class="eyebrow rv"><b>11</b> FAQ</p><h2 class="rv">Pertanyaan yang <em>sering diajukan</em></h2>
+    <p class="eyebrow rv"><b>10</b> FAQ</p><h2 class="rv">Pertanyaan yang <em>sering diajukan</em></h2>
     <div class="faq rv">
       <details><summary>Apa beda bunga flat dan bunga menurun?</summary><p>Bunga flat dihitung dari pokok awal, jadi angsuran sama tiap bulan. Bunga menurun dihitung tiap 30 hari dari sisa pokok: pokok dibayar sama rata, bunganya mengecil, sehingga angsuran turun setiap bulan.</p></details>
-      <details><summary>Contoh hitungan bunga menurun?</summary><p>Pinjaman Rp4.000.000, 8 bulan, bunga 2% menurun: pokok Rp500.000 per bulan. Bulan ke-1 bunga Rp80.000 (angsuran Rp580.000), bulan ke-2 Rp70.000 (Rp570.000), dan seterusnya sampai bulan ke-8 Rp10.000 (Rp510.000). Total bunga Rp360.000.</p></details>
+      <details><summary>Contoh hitungan bunga menurun?</summary><p>Misalnya pinjaman Rp4.000.000, 8 bulan, dengan bunga 2% menurun: pokok Rp500.000 per bulan. Bulan ke-1 bunga Rp80.000 (angsuran Rp580.000), bulan ke-2 Rp70.000 (Rp570.000), dan seterusnya sampai bulan ke-8 Rp10.000 (Rp510.000). Total bunga Rp360.000.</p></details>
       <details><summary>Siapa yang bisa memakai layanan ini?</summary><p>Karyawan Central Sakti Group dan rekanan Central Sakti. Status karyawan atau rekanan dicek saat pengajuan.</p></details>
       <details><summary>Bagaimana cara bayar angsuran?</summary><p>Untuk karyawan, angsuran dipotong dari gaji bulanan sesuai akad. Rekanan membayar lewat transfer atau di kasir cabang.</p></details>
       <details><summary>Kalau gaji tidak cukup untuk dipotong?</summary><p>Sisa angsuran dibayar tunai ke kasir. Bunga tetap berjalan atas sisa pokok sesuai akad.</p></details>
@@ -458,7 +464,33 @@ footer{position:relative;overflow:hidden;background:#06112b;color:#c6d0e4;paddin
   </div>
 </section>
 
-<footer><div class="kawung" aria-hidden="true"></div><div class="wrap"><div><b>Central Sakti Finance</b><br>Unit pembiayaan di bawah Central Sakti Group<br>Surakarta–Wonogiri</div><div>WhatsApp admin <a class="num" href="https://wa.me/62811295886" target="_blank" rel="noopener">0811-295-886</a><br>WhatsApp owner <a class="num" href="https://wa.me/6289659158578" target="_blank" rel="noopener">0896-5915-8578</a><br>© 2026 Central Sakti Group · <a href="admin/" style="opacity:.6">Admin</a></div></div></footer>
+<section class="band soft" id="privasi">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>11</b> Privasi</p><h2 class="rv">Privasi dan pengaduan</h2>
+    <div class="priv">
+      <div class="rv">
+        <h3>Pemberitahuan privasi</h3>
+        <ul>
+          <li><b>Data yang diminta formulir:</b> nama, nomor WhatsApp, status, cabang, jabatan atau usaha, motor, dan catatan keperluan.</li>
+          <li><b>Kegunaannya:</b> untuk menghubungi Anda dan memeriksa pengajuan. Data tidak dipakai untuk iklan dan tidak dijual.</li>
+          <li><b>Cara terkirim:</b> formulir hanya menyusun pesan. Pesan terkirim dari WhatsApp Anda sendiri setelah Anda menekan "Kirim di WhatsApp"; website ini tidak menyimpannya.</li>
+          <li><b>Dokumen:</b> KTP, KK, dan BPKB hanya diperiksa langsung di cabang saat survei dan akad, tidak lewat website.</li>
+          <li><b>Portal Nasabah:</b> data pinjaman disimpan di database dengan akses terbatas. Hanya admin Central Sakti Finance dan pemilik data yang bisa melihatnya, dan masuk portal memakai kode WhatsApp.</li>
+          <li><b>Hak Anda:</b> Anda bisa meminta salinan, perbaikan, atau penghapusan data lewat WhatsApp admin.</li>
+        </ul>
+      </div>
+      <div class="rv">
+        <h3>Pertanyaan dan pengaduan</h3>
+        <p>Untuk pertanyaan, keluhan, atau laporan bila ada yang meminta uang atas nama Central Sakti Finance di luar akad:</p>
+        <a class="kontak" href="https://wa.me/62811295886?text=Halo%20admin%20Central%20Sakti%20Finance%2C%20saya%20ingin%20menyampaikan%20pengaduan%3A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7a11.6 11.6 0 0 1-4.5-4c-.4-.6-1-1.7-1-3.2s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.6l1 2.3c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2.1 1c.3.1.5.2.6.4.1.1.1.7-.2 1.4Z"/></svg><span><small>WhatsApp admin</small><b class="num">0811-295-886</b></span></a>
+        <a class="kontak owner" href="https://wa.me/6289659158578?text=Halo%20Pak%20Benny%2C%20saya%20ingin%20menyampaikan%20masukan%20untuk%20Central%20Sakti%20Finance%3A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7a11.6 11.6 0 0 1-4.5-4c-.4-.6-1-1.7-1-3.2s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.6l1 2.3c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2.1 1c.3.1.5.2.6.4.1.1.1.7-.2 1.4Z"/></svg><span><small>WhatsApp owner · Benny Prayogo</small><b class="num">0896-5915-8578</b></span></a>
+        <p class="note">Atau datang langsung ke dealer dan pos Central Sakti terdekat. Semua pembayaran resmi tercatat di kwitansi Central Sakti Finance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="kawung" aria-hidden="true"></div><div class="wrap"><div><b>Central Sakti Finance</b><br>Unit pembiayaan di bawah Central Sakti Group<br>Surakarta–Wonogiri</div><div>WhatsApp admin <a class="num" href="https://wa.me/62811295886" target="_blank" rel="noopener">0811-295-886</a><br>WhatsApp owner <a class="num" href="https://wa.me/6289659158578" target="_blank" rel="noopener">0896-5915-8578</a><br>© 2026 Central Sakti Group · <a href="#privasi">Privasi</a> · <a href="admin/" style="opacity:.6">Admin</a></div></div></footer>
 <audio id="song" src="audio/raih-impianmu-remix.mp3" preload="none" loop></audio>
 <button class="mus wide" id="music" type="button" aria-pressed="false" aria-label="Putar lagu Raih Impianmu"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Putar lagu “Raih Impianmu”</span></button>
 <a class="fab" href="https://wa.me/62811295886?text=Halo%20Central%20Sakti%20Finance%2C%20saya%20mau%20tanya%20soal%20dana%20tunai%20BPKB%20%2F%20KDS." target="_blank" rel="noopener" aria-label="Chat admin di WhatsApp"><svg width="30" height="30" viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.1-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></a>
@@ -473,6 +505,24 @@ const MOTOR={
   'Cub':[['Revo',18085000],['Supra X 125 FI',21500000],['Supra GTR 150',27390000]],
   'Sport':[['CB150 Verza',24460000],['Sonic 150R',28965000],['CB150R Streetfire',35280000]]};
 const ICON={Matic:'i-key',Cub:'i-coin',Sport:'i-chart'};
+// Varian & harga: price list resmi PT Astra Honda Motor, OTR DKI Jakarta mulai 5 November 2026 (diakses 20 Des 2026)
+const VARIAN={
+  'BeAT':[['BeAT CBS',19380000],['BeAT CBS-ISS',20251000],['BeAT Deluxe Smart Key',20781000]],
+  'BeAT Street':[['BeAT Street',20251000]],
+  'Genio':[['Genio CBS Special',20800000],['Genio CBS-ISS',21220000]],
+  'Scoopy':[['Scoopy Fashion',23376000],['Scoopy Prestige',24181000],['Scoopy Stylish',24181000]],
+  'Vario 125':[['Vario 125 CBS',24810000],['Vario 125 CBS-ISS',26465000],['Vario 125 Street',26799000]],
+  'Vario Evo 160':[['Vario Evo 160 CBS',28525000],['Vario Evo 160 CBS Nitro',28775000],['Vario Evo 160 ABS',31406000]],
+  'Stylo 160':[['Stylo 160 CBS',29695000],['Stylo 160 ABS',32686000],['Stylo 160 ABS Special',34286000]],
+  'PCX160':[['PCX160 CBS',35000000],['PCX160 ABS',38601000],['PCX160 Honda RoadSync',41601000]],
+  'ADV160':[['ADV160 CBS',37890000],['ADV160 ABS',40936000],['ADV160 Honda RoadSync',42450000]],
+  'Revo':[['Revo Fit',18085000],['Revo X',20015000]],
+  'Supra X 125 FI':[['Supra X 125 Spoke FI',21500000],['Supra X 125 CW FI',22525000]],
+  'Supra GTR 150':[['Supra GTR 150 Sporty',27390000],['Supra GTR 150 Exclusive',27640000]],
+  'CB150 Verza':[['CB150 Verza SW Masculine Black',24460000],['CB150 Verza CW Macho Matte Black',25090000],['CB150 Verza CW Bold Red',25090000]],
+  'Sonic 150R':[['Sonic 150R Activo Black',28965000],['Sonic 150R Energetic Red',28965000],['Sonic 150R Aggresso Matte Black',29370000],['Sonic 150R Honda Racing Red',29370000]],
+  'CB150R Streetfire':[['CB150R Streetfire STD Macho Black',35280000],['CB150R Streetfire STD Stinger Red Black',35280000],['CB150R Streetfire SE Fury Matte Red',36150000],['CB150R Streetfire SE Raptor Matte Black',36150000],['CB150R Streetfire SE Fury Armored Matte Grey',36150000]]};
+const FOTO=n=>'img/motor/'+n.toLowerCase().replace(/ fi$/,'').replace(/\s+/g,'-')+'.webp';
 const CAB=[['YOS','Dealer'],['NSK','Dealer'],['Wonogiri','Dealer'],['Pakel','Pos'],['Mojosongo','Pos'],['Purwantoro','Pos'],['Baturetno','Pos'],['Pracimantoro','Pos'],['Tirtomoyo','Pos']];
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -483,9 +533,7 @@ const num=s=>+String(s).replace(/\D/g,'')||0;
 const st={tab:'dana',mode:'flat',dT:12,kT:23,mod:'Vario 125'};let last='';
 const PRICE={};Object.values(MOTOR).flat().forEach(([n,p])=>PRICE[n]=p);
 
-function tw(el,to){const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);
-  if(RM||from===to){el.textContent=rp(to);return}
-  const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/320),e=1-(1-k)**3;el.textContent=rp(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
+function tw(el,to){el.textContent=rp(to)}
 function plan(P,n,r,mode){const rows=[];let total=0;const pp=P/n;
   if(mode==='flat'){const a=up((P+P*r*n)/n);for(let k=1;k<=n;k++){rows.push([k,P-pp*(k-1),pp,a-pp,a]);total+=a}}
   else{for(let k=1;k<=n;k++){const s=P-pp*(k-1),b=s*r,a=Math.round(pp+b);rows.push([k,s,pp,b,a]);total+=a}}
@@ -513,29 +561,69 @@ function calc(){
   $('schedB').innerHTML=cur.rows.map(r=>`<tr><td>${r[0]}</td><td>hari ke-${r[0]*30}</td><td>${rp(r[1])}</td><td>${rp(r[2])}</td><td>${rp(r[3])}</td><td><b>${rp(r[4])}</b></td></tr>`).join('');
   const met=m==='menurun'?`bunga ${pct(st.tab==='dana'?dr:kr)} menurun`:`bunga ${pct(st.tab==='dana'?dr:kr)} flat`;
   last=st.tab==='dana'?`Dana tunai ${rp(P)}, tenor ${n} bln, ${met}, angsuran ${m==='menurun'?'ke-1 ':''}${rp(d.first)}${m==='menurun'?' (terakhir '+rp(d.lastA)+')':''}/bln`
-    :`KDS ${st.mod?'Honda '+st.mod+' ':''}OTR ${rp(otr)}, DP ${dp}% (${rp(dpR)}), tenor ${k} bln, ${met}, angsuran ${m==='menurun'?'ke-1 ':''}${rp(K.first)}/bln`;
+    :`KDS ${st.var?'Honda '+st.var+' ':st.mod?'Honda '+st.mod+' ':''}OTR ${rp(otr)}, DP ${dp}% (${rp(dpR)}), tenor ${k} bln, ${met}, angsuran ${m==='menurun'?'ke-1 ':''}${rp(K.first)}/bln`;
   $('sumTxt').textContent=last;
+  banding(st.tab==='dana'?P:Math.max(pok,0),st.tab==='dana'?n:k,st.tab==='dana'?dr:kr,st.tab==='dana'?dpR:null,dpR);
+}
+function banding(P,n,rateNow,_x,dpR){
+  const dana=st.tab==='dana',C=dana?CFG.dana:CFG.kds;
+  const rf=st.mode==='flat'?rateNow:C.rate.flat,rm=st.mode==='menurun'?rateNow:C.rate.menurun;
+  const F=plan(P,n,rf/100,'flat'),M=plan(P,n,rm/100,'menurun');
+  const aF=dana?C.admin.flat:0,aM=dana?C.admin.menurun:0;
+  $('bRf').textContent=' '+pct(rf)+'/bln';$('bRm').textContent=' '+pct(rm)+'/bln';
+  $('bInfo').textContent=dana?`Dana tunai ${rp(P)}, tenor ${n} bulan.`:`Pokok kredit ${rp(P)} (OTR dikurangi DP ${rp(dpR)}), tenor ${n} bulan.`;
+  const keluarF=dana?F.total:F.total+dpR,keluarM=dana?M.total:M.total+dpR,lebih=keluarF<=keluarM?'f':'m';
+  const row=(t,a,b,cls='')=>`<tr class="${cls}"><th scope="row">${t}</th><td>${a}</td><td>${b}</td></tr>`;
+  $('bBody').innerHTML=row('Angsuran ke-1',rp(F.first),rp(M.first))+row('Angsuran terakhir',rp(F.lastA),rp(M.lastA))
+    +row('Total bunga',rp(F.bunga),rp(M.bunga))
+    +(dana?row('Biaya admin',rp(aF),rp(aM))+row('Dana diterima',rp(Math.max(0,P-aF)),rp(Math.max(0,P-aM))):row('Uang muka',rp(dpR),rp(dpR)))
+    +row('Total angsuran',rp(F.total),rp(M.total))
+    +row(dana?'Total dibayar':'Total keluar<small>DP + angsuran</small>',`<b>${rp(keluarF)}</b>${lebih==='f'?'<i>lebih hemat</i>':''}`,`<b>${rp(keluarM)}</b>${lebih==='m'?'<i>lebih hemat</i>':''}`,'tot');
+  const rumus=P*rf/100*n,selisih=F.bunga-rumus;
+  $('bNote').textContent=`Angsuran flat dibulatkan ke atas ke ribuan rupiah, sehingga total bunga flat ${rp(F.bunga)} = rumus pokok × bunga × tenor ${rp(rumus)} ditambah selisih pembulatan ${rp(Math.max(0,selisih))}. Angsuran menurun dibulatkan ke rupiah terdekat. ${dana?'Biaya admin dipotong dari dana yang diterima.':'Belum termasuk asuransi dan biaya admin.'} Simulasi, bukan penawaran final.`;
+  // grafik
+  const sm=matchMedia('(max-width:560px)').matches,W=640,H=280,L=sm?118:64,Rr=sm?44:16,T=sm?22:18,B=sm?52:40,all=[...F.rows,...M.rows].map(r=>r[4]),mx=Math.max(...all),mn=Math.min(...all);
+  const pad=(mx-mn)*.12||mx*.05,y0=Math.max(0,mn-pad),y1=mx+pad,X=i=>L+(n<2?0:(i-1)*(W-L-Rr)/(n-1)),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const line=rows=>rows.map((r,i)=>(i?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[4]).toFixed(1)).join(' ');
+  const jt=v=>(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:2})+' jt';
+  let g='';for(let t=0;t<=3;t++){const v=y0+(y1-y0)*t/3,yy=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" class="gl"/><text x="${L-10}" y="${yy+4}" text-anchor="end" class="ax">${jt(v)}</text>`}
+  const xt=[...new Set([1,Math.ceil(n/2),n])];xt.forEach(m=>g+=`<text x="${X(m)}" y="${H-(sm?10:14)}" text-anchor="middle" class="ax">bln ${m}</text>`);
+  $('bSvg').innerHTML=g+`<path d="${line(F.rows)}" class="pf"/><path d="${line(M.rows)}" class="pm"/>`
+    +`<circle cx="${X(1)}" cy="${Y(M.first)}" r="4" class="dm"/><circle cx="${X(n)}" cy="${Y(M.lastA)}" r="4" class="dm"/><circle cx="${X(n)}" cy="${Y(F.lastA)}" r="4" class="df"/>`;
+  $('bCap').querySelector('.lgx').textContent=`Angsuran per bulan selama ${n} bulan`;
 }
 document.querySelectorAll('#seg button').forEach((b,i)=>b.onclick=()=>{st.mode=b.dataset.mode;$('seg').dataset.on=i;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));setRates();calc()});
 $('dR').oninput=calc;$('kR').oninput=calc;$('dAmt').oninput=calc;$('kDp').oninput=calc;
-$('kOtrR').oninput=e=>{st.mod='';$('kMod').value='';$('kOtr').value=(+e.target.value).toLocaleString('id-ID');calc()};
-$('kOtr').oninput=e=>{st.mod='';$('kMod').value='';const v=num(e.target.value);e.target.value=v?v.toLocaleString('id-ID'):'';const r=$('kOtrR');r.value=Math.min(Math.max(v,+r.min),+r.max);calc()};
+$('kOtrR').oninput=e=>{st.mod='';st.var='';$('kMod').value='';$('kVarF').hidden=true;$('kOtr').value=(+e.target.value).toLocaleString('id-ID');calc()};
+$('kOtr').oninput=e=>{st.mod='';st.var='';$('kMod').value='';$('kVarF').hidden=true;const v=num(e.target.value);e.target.value=v?v.toLocaleString('id-ID'):'';const r=$('kOtrR');r.value=Math.min(Math.max(v,+r.min),+r.max);calc()};
 
 function setTab(t){st.tab=t;$('tabs').dataset.on=t==='dana'?0:1;document.querySelectorAll('[role=tab]').forEach(x=>{const on=x.id==='t-'+t;x.setAttribute('aria-selected',on);$(x.getAttribute('aria-controls')).hidden=!on});
-  $('fProd').value=t==='dana'?'Dana tunai BPKB':'KDS kredit motor';calc()}
+  $('fProd').value=t==='dana'?'Dana tunai BPKB':'KDS kredit motor';
+  $('lMotor').textContent=t==='dana'?'Motor jaminan BPKB (tipe & tahun)':'Motor Honda yang diinginkan';$('fMotor').placeholder=t==='dana'?'Honda Vario 125, 2021':'Honda Vario 125 CBS';
+  $('fCat').previousElementSibling.textContent=t==='dana'?'Keperluan dana / catatan':'Catatan (warna, waktu ambil, dll.)';calc()}
 document.querySelectorAll('[role=tab]').forEach(x=>x.onclick=()=>setTab(x.id.slice(2)));
 $('fProd').onchange=e=>setTab(e.target.value.startsWith('KDS')?'kds':'dana');
 const go=id=>$(id).scrollIntoView({behavior:RM?'auto':'smooth'});
 document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{setTab(b.dataset.sim);go('simulasi')});
 
 $('kMod').innerHTML=Object.entries(MOTOR).map(([g,l])=>`<optgroup label="${g}">`+l.map(([n,p])=>`<option value="${n}">Honda ${n} — mulai ${rp(p)}</option>`).join('')+'</optgroup>').join('')+'<option value="">Lainnya / isi harga sendiri</option>';
-$('lu').innerHTML=Object.entries(MOTOR).map(([g,l])=>`<div class="grp rv"><h3><span class="ic3"><svg viewBox="0 0 24 24"><use href="#${ICON[g]}"/></svg></span>${g}<small>${l.length} model</small></h3><ul>`+l.map(([n,p])=>`<li><button type="button" data-m="${n}">Honda ${n}<span>${rp(p)}</span></button></li>`).join('')+'</ul></div>').join('');
-function pickModel(n){st.mod=n;$('kMod').value=n;if(PRICE[n]){$('kOtr').value=PRICE[n].toLocaleString('id-ID');$('kOtrR').value=Math.min(Math.max(PRICE[n],15e6),80e6)}calc()}
+$('lu').innerHTML=Object.entries(MOTOR).flatMap(([g,l])=>l.map(([n,p])=>`<button type="button" class="mt" data-m="${n}" data-g="${g}"><span class="mi"><img src="${FOTO(n)}" width="360" height="240" alt="" loading="lazy" decoding="async"></span><b>${n}</b><small>mulai ${rp(p)}</small><em>${(VARIAN[n]||[]).length>1?(VARIAN[n].length+' varian'):g}</em></button>`)).join('');
+function saring(){const g=$('kf').querySelector('[aria-pressed=true]').dataset.g,q=$('kq').value.trim().toLowerCase();let ada=0;
+  $('lu').querySelectorAll('.mt').forEach(b=>{const ok=(!g||b.dataset.g===g)&&(!q||('honda '+b.dataset.m).toLowerCase().includes(q));b.hidden=!ok;ada+=ok});$('kKosong').hidden=!!ada}
+$('kf').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));saring()};
+$('kq').oninput=saring;
+function setOtr(v){$('kOtr').value=v.toLocaleString('id-ID');$('kOtrR').value=Math.min(Math.max(v,15e6),80e6)}
+function pickModel(n,vi=0){st.mod=n;$('kMod').value=n;const V=VARIAN[n];
+  $('kVarF').hidden=!V;st.var='';
+  if(V){$('kVar').innerHTML=V.map(([v,p],i)=>`<option value="${i}">${v} — ${rp(p)}</option>`).join('');$('kVar').value=vi;st.var=V[vi][0];setOtr(V[vi][1])}
+  else if(PRICE[n])setOtr(PRICE[n]);
+  calc()}
 $('kMod').onchange=e=>pickModel(e.target.value);
-$('lu').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTab('kds');pickModel(b.dataset.m);$('fMotor').value='Honda '+b.dataset.m;go('simulasi')};
+$('kVar').onchange=e=>{const V=VARIAN[st.mod];if(!V)return;const i=+e.target.value;st.var=V[i][0];setOtr(V[i][1]);$('fMotor').value='Honda '+st.var;calc()};
+$('lu').onclick=e=>{const b=e.target.closest('.mt');if(!b)return;setTab('kds');pickModel(b.dataset.m);$('fMotor').value='Honda '+(st.var||b.dataset.m);go('simulasi')};
 
 $('cabs').innerHTML=CAB.map(c=>`<div class="cab"><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg><p><b>${c[0]}</b><span>${c[1]}</span></p></div>`).join('');
-$('fCab').innerHTML=CAB.map(c=>`<option>${c[0]}</option>`).join('')+'<option>Kantor pusat</option>';
+$('fCab').innerHTML='<option value="" selected disabled>Pilih cabang…</option>'+CAB.map(c=>`<option>${c[0]}</option>`).join('')+'<option>Kantor pusat</option>';
 
 {const h=plan(PRICE['Vario 125']*.8,35,CFG.kds.rate.flat/100,'flat');$('hPay').innerHTML=`${rp(h.first)}<em> /bulan</em>`;$('hNote').textContent=`DP 20%, 35 bulan, bunga ${pct(CFG.kds.rate.flat)} flat`}
 
@@ -547,15 +635,22 @@ $('form').addEventListener('submit',e=>{e.preventDefault();
   const nama=$('fNama').value.trim(),wa=$('fWa').value.replace(/\D/g,''),okN=nama.length>=3,okW=/^(08|628)\d{7,12}$/.test(wa);
   $('eNama').textContent=okN?'':'Isi nama lengkap.';$('fNama').classList.toggle('bad',!okN);
   $('eWa').textContent=okW?'':'Nomor WhatsApp diawali 08, 9–14 digit.';$('fWa').classList.toggle('bad',!okW);
-  if(!okN||!okW){(okN?$('fWa'):$('fNama')).focus();return}
+  const okS=!!$('fStat').value,okC=!!$('fCab').value,okK=$('fOk').checked;
+  $('eStat').textContent=okS?'':'Pilih status Anda.';$('fStat').classList.toggle('bad',!okS);
+  $('eCab').textContent=okC?'':'Pilih cabang atau unit kerja.';$('fCab').classList.toggle('bad',!okC);
+  $('eOk').textContent=okK?'':'Centang persetujuan dulu sebelum melanjutkan.';
+  const salah=[[okN,'fNama'],[okW,'fWa'],[okS,'fStat'],[okC,'fCab'],[okK,'fOk']].find(x=>!x[0]);
+  if(salah){$(salah[1]).focus();return}
   const msg=`Halo Central Sakti Finance, saya ingin mengajukan:\n• Layanan: ${$('fProd').value}\n• Nama: ${nama}\n• WA: ${wa}\n• Status: ${$('fStat').value}\n• Cabang/unit: ${$('fCab').value}\n• Jabatan/usaha: ${$('fJab').value.trim()||'-'}\n• Motor: ${$('fMotor').value.trim()||'-'}\n• Simulasi: ${last}\n• Keperluan: ${$('fCat').value.trim()||'-'}`;
   $('msg').textContent=msg;$('res').classList.add('show');const b=$('acts');b.innerHTML='';
   const a=document.createElement('a');a.className='btn wa';a.href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';a.textContent='Kirim di WhatsApp';b.append(a);
   const c=document.createElement('button');c.type='button';c.className='btn line';c.textContent='Salin pesan';
   c.onclick=()=>navigator.clipboard.writeText(msg).then(()=>c.textContent='Tersalin ✓',()=>c.textContent='Salin manual');b.append(c);
   $('res').scrollIntoView({block:'nearest'});});
+$('form').addEventListener('input',e=>{if(e.target.id!=='fOk')$('res').classList.remove('show')});
 
 setRates();pickModel('Vario 125');setTab('dana');
+matchMedia('(max-width:560px)').addEventListener('change',calc);
 
 {const t=['Dana Tunai BPKB','KDS Motor Honda','Bunga flat atau menurun','Akad tertulis','BPKB aman di brankas','9 dealer & pos Surakarta–Wonogiri'];const one=t.map(x=>`<span>${x}<i></i></span>`).join('');$('mq').innerHTML=one+one}
 $('lu').classList.add('stg');
@@ -628,7 +723,8 @@ function hero3D(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!au.paused)au.pause()});
   setTimeout(()=>btn.classList.remove('wide'),7000)}
 {const s3=document.createElement('script');s3.src='js/three.min.js';s3.onload=hero3D;document.body.append(s3)}
-if('IntersectionObserver' in window){const fab=document.querySelector('.fab');new IntersectionObserver(([en])=>fab.classList.toggle('off',en.isIntersecting),{threshold:.35}).observe($('beranda'))}
+if('IntersectionObserver' in window){const fab=document.querySelector('.fab'),mus=$('music'),au=$('song');let diHero=true;const set=()=>mus.classList.toggle('off',diHero&&au.paused);au.addEventListener('play',set);au.addEventListener('pause',set);new IntersectionObserver(([en])=>{diHero=en.isIntersecting;fab.classList.toggle('off',diHero);set()},{threshold:.35}).observe($('beranda'))}
+if(matchMedia('(min-width:900px)').matches)document.querySelectorAll('details[data-buka-desktop]').forEach(d=>d.open=true);
 if(!RM&&'IntersectionObserver' in window){document.documentElement.classList.add('js');
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -6% 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el))}

@@ -237,7 +237,7 @@ function renderLoans(){
     <div class="lb">${r}<div><small>Sisa pokok</small><span class="amt num">${rp(h.sisa)}</span><div class="end">${end}</div></div></div></button>`}).join('')}
 function caraTerakhir(h){const b=h.bayar[h.bayar.length-1];return b&&b.cara}
 function renderNext(){const x=L[cur],p=x.p,h=x.h,n=h.next;
-  $('waA').href=wa(`Halo admin CSF, saya ${DATA.karyawan.nama}, mau tanya pinjaman ${p.kode||''}.`);
+  $('waA').href=wa(`Halo admin Central Sakti Finance, saya ${DATA.karyawan.nama}, mau tanya pinjaman ${p.kode||''}.`);
   if(h.lunas){$('nxT').textContent='Pinjaman ini sudah lunas';$('nxK').textContent='';$('nxA').textContent=rp(0);$('nxD').textContent='Terima kasih, tidak ada angsuran lagi.';$('nxC').hidden=true;$('nxML').textContent='Total pokok';$('nxM').textContent=rp(h.P);$('nxS').textContent=rp(0);return}
   $('nxC').hidden=false;$('nxT').textContent='Angsuran berikutnya';
   if(!n){$('nxK').textContent='';$('nxA').textContent='–';$('nxD').textContent=h.alasan+'. Admin akan melengkapi.';$('nxC').textContent='Belum lengkap';$('nxML').textContent='Cicilan';$('nxM').textContent=p.cicilan?rp(+p.cicilan):'–';$('nxS').textContent=rp(h.sisa);return}
@@ -271,7 +271,7 @@ function tampil(d){DATA=d;
   $('sapa').textContent='Halo, '+C.judul(d.karyawan.nama);
   const aktif=L.filter(x=>!x.h.lunas).length;
   $('sub').textContent=[d.karyawan.cabang?'Cabang '+d.karyawan.cabang:null,aktif?aktif+' pinjaman berjalan':'Semua pinjaman lunas'].filter(Boolean).join(' · ');
-  $('waB').href=wa(`Halo admin CSF, saya ${d.karyawan.nama}, mau tanya pinjaman saya.`);
+  $('waB').href=wa(`Halo admin Central Sakti Finance, saya ${d.karyawan.nama}, mau tanya pinjaman saya.`);
   if(!L.length){$('loans').innerHTML='<p class="kosong">Belum ada pinjaman yang tercatat.</p>';return}
   renderAll();scrollTo(0,0)}
 $('loans').onclick=e=>{const b=e.target.closest('.loan');if(!b)return;cur=+b.dataset.i;renderAll()};
@@ -299,7 +299,7 @@ async function kirim(){const b=$('b1');
   busy(b,true,'Mengirim…');$('e1').textContent='';
   try{const r=await fetch(C.URL+'/functions/v1/portal-otp',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.KEY},body:JSON.stringify({hp:HP})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){if(j.kode==='otp_belum_aktif'){$('e1').innerHTML='Pengiriman kode lewat WhatsApp belum diaktifkan. <a href="'+wa('Halo admin CSF, saya mau masuk Portal Nasabah.')+'" target="_blank" rel="noopener">Hubungi admin</a>.'}else $('e1').textContent=j.pesan||'Kode belum terkirim. Coba lagi.';panel('step1');return false}
+    if(!r.ok){if(j.kode==='otp_belum_aktif'){$('e1').innerHTML='Pengiriman kode lewat WhatsApp belum diaktifkan. <a href="'+wa('Halo admin Central Sakti Finance, saya mau masuk Portal Nasabah.')+'" target="_blank" rel="noopener">Hubungi admin</a>.'}else $('e1').textContent=j.pesan||'Kode belum terkirim. Coba lagi.';panel('step1');return false}
     panel('step2');$('h2').textContent='Kode dikirim ke WhatsApp '+HP.replace(/^62/,'0')+'. Berlaku 5 menit.';boxes.forEach(x=>x.value='');boxes[0].focus();hitungUlang();return true}
   catch(_){$('e1').textContent='Tidak tersambung ke server. Periksa internet Anda.';return false}
   finally{busy(b,false,'Kirim kode lewat WhatsApp')}}
@@ -322,7 +322,7 @@ async function muat(){
   HP=d.hp||HP;
   if(d.status==='sesi_habis'){keluar(true);return}
   if(d.status==='belum_daftar'){panel('daftar');$('dHp').textContent=HP.replace(/^62/,'0');$('dTolak').hidden=!d.alasan_tolak;if(d.alasan_tolak)$('dTolak').textContent='Pendaftaran sebelumnya belum disetujui: '+d.alasan_tolak;$('dNama').focus();return}
-  if(d.status==='menunggu'){panel('tunggu');$('tNama').textContent=d.nama;$('tHp').textContent=HP.replace(/^62/,'0');$('tWa').href=wa(`Halo admin CSF, saya ${d.nama} sudah daftar Portal Nasabah dengan nomor ${HP.replace(/^62/,'0')}.`);return}
+  if(d.status==='menunggu'){panel('tunggu');$('tNama').textContent=d.nama;$('tHp').textContent=HP.replace(/^62/,'0');$('tWa').href=wa(`Halo admin Central Sakti Finance, saya ${d.nama} sudah daftar Portal Nasabah dengan nomor ${HP.replace(/^62/,'0')}.`);return}
   tampil(d)}
 $('daftar').addEventListener('submit',async e=>{e.preventDefault();const nama=$('dNama').value.trim();
   if(nama.length<2){$('e3').textContent='Isi nama lengkap sesuai KTP.';return}
