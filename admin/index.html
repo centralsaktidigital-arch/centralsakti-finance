@@ -140,7 +140,7 @@ h2.sec{font-size:18px;margin-top:22px}
     <svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>
     <h1>Admin Central Sakti Finance</h1>
     <p>Laporan pinjaman karyawan. Hanya untuk akun admin yang sudah diberi akses.</p>
-    <label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email">
+    <label for="em">Nomor HP</label><input id="em" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="08…">
     <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">
     <div class="err" id="eM" role="alert"></div>
     <button class="btn gold w" id="bM" type="submit" style="margin-top:12px">Masuk</button>
@@ -227,9 +227,12 @@ function simpan(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.exp
 async function tok(){if(!S)throw new Error('Silakan masuk lagi.');if(Date.now()>S.exp){try{simpan(await auth('refresh_token',{refresh_token:S.rt}))}catch(e){keluar();throw new Error('Sesi habis. Silakan masuk lagi.')}}return S.at}
 async function q(path,o={}){return C.api(path,Object.assign({},o,{token:await tok()}))}
 function keluar(){S=null;try{sessionStorage.removeItem(SK)}catch(_){}$('utama').hidden=true;$('masuk').hidden=false;$('pw').value=''}
+/* nomor HP admin -> akun; tetap wajib kata sandi. Email juga masih diterima. */
+const HP_ADMIN={'6289659158578':'centralsaktikredit@gmail.com','62811295886':'centralsaktikredit@gmail.com'};
+function akun(v){v=v.trim();if(v.includes('@'))return v;const d=v.replace(/\D/g,'').replace(/^0/,'62').replace(/^8/,'628');return HP_ADMIN[d]||null}
 $('fMasuk').addEventListener('submit',async e=>{e.preventDefault();const b=$('bM');b.disabled=true;b.textContent='Memeriksa…';$('eM').textContent='';
-  try{simpan(await auth('password',{email:$('em').value.trim(),password:$('pw').value}));$('pw').value='';await mulai()}
-  catch(err){$('eM').textContent=/invalid/i.test(err.message)?'Email atau kata sandi salah.':err.message}
+  try{const em=akun($('em').value);if(!em)throw new Error('Nomor HP ini belum terdaftar sebagai admin.');simpan(await auth('password',{email:em,password:$('pw').value}));$('pw').value='';await mulai()}
+  catch(err){$('eM').textContent=/invalid/i.test(err.message)?'Nomor HP atau kata sandi salah.':err.message}
   finally{b.disabled=false;b.textContent='Masuk'}});
 $('bKeluar').onclick=()=>{fetch(C.URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar()};
 
