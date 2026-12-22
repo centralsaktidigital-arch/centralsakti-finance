@@ -128,7 +128,7 @@ h2.sec{font-size:18px;margin-top:22px}
 .mod .act{display:flex;gap:8px;margin-top:16px}.mod .act .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:#0b1d45;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .daf{display:grid;gap:12px;margin-top:12px}
-@media print{.top,.nav,.lap-act,.back,.kon-f,.hapus,.kwb,#vCari,#vSetor,#vSemua,#vDaftar,.tiles,.cari,.hasil{display:none!important}body{background:#fff}.card,.kon{box-shadow:none;break-inside:avoid}.wrap{padding:0}details{display:block}details>*{display:block}}
+@media print{.top,.nav,.lap-act,.back,.kon-f,.hapus,.kwb,#vCari,#vSetor,#vSemua,#vDaftar,#vTim,.tiles,.cari,.hasil{display:none!important}body{background:#fff}.card,.kon{box-shadow:none;break-inside:avoid}.wrap{padding:0}details{display:block}details>*{display:block}}
 </style>
 </head>
 <body>
@@ -159,6 +159,7 @@ h2.sec{font-size:18px;margin-top:22px}
     <button data-v="vSemua">Semua pinjaman</button>
     <button data-v="vAtur">Pengingat &amp; denda</button>
     <button data-v="vDaftar">Pendaftaran<span class="badge" id="nDaf" hidden></span></button>
+    <button data-v="vTim" id="tabTim" hidden>Tim admin</button>
   </div></nav>
   <main class="wrap">
     <section id="vCari">
@@ -208,6 +209,19 @@ h2.sec{font-size:18px;margin-top:22px}
       <p style="color:var(--mute);margin-top:4px">Karyawan yang mendaftar sendiri lewat WhatsApp. Cocokkan dengan data karyawan, lalu setujui supaya mereka bisa melihat pinjamannya.</p>
       <div class="daf" id="daf"></div>
     </section>
+    <section id="vTim" hidden>
+      <h2>Tim admin</h2>
+      <p style="color:var(--mute);margin-top:4px;font-size:15px">Hanya Owner yang melihat menu ini. Setiap admin punya akun sendiri, masuk memakai nomor HP dan kata sandinya.</p>
+      <div class="list" id="timList" style="margin-top:14px"></div>
+      <form class="card" id="fTim" novalidate style="margin-top:14px">
+        <b style="font-size:17px">Daftarkan admin baru</b>
+        <div class="g2"><div><label for="mNama">Nama admin</label><input id="mNama" maxlength="80" autocomplete="off"></div><div><label for="mHp">Nomor HP</label><input id="mHp" inputmode="tel" placeholder="08…" autocomplete="off"></div></div>
+        <label for="mPw">Kata sandi sementara</label><input id="mPw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p class="sub" style="font-size:13px;color:var(--mute)">Minimal 8 karakter, campuran huruf dan angka. Beritahukan langsung ke orangnya, lalu minta ia menggantinya lewat tombol Akun.</p>
+        <div class="err" id="eTim" role="alert"></div>
+        <button class="btn gold" type="submit" id="bTim" style="margin-top:6px">Daftarkan admin</button>
+      </form>
+    </section>
   </main>
 </div>
 
@@ -236,10 +250,10 @@ $('fMasuk').addEventListener('submit',async e=>{e.preventDefault();const b=$('bM
 $('bKeluar').onclick=()=>{fetch(C.URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar()};
 
 async function mulai(){
-  const st=await q('/rest/v1/staff?select=nama,role&user_id=eq.'+S.uid);
+  const st=await q('/rest/v1/staff?select=nama,role,hp&aktif=is.true&user_id=eq.'+S.uid);
   if(!st.length){keluar();$('eM').textContent='Akun ini belum diberi akses admin. Hubungi owner.';return}
   DB.staf=st[0];$('siapa').textContent=(DB.staf.role==='superadmin'?'Owner':'Admin')+' · '+DB.staf.nama.split(' ')[0];
-  $('masuk').hidden=true;$('utama').hidden=false;await muat();lihat('vCari')}
+  $('masuk').hidden=true;$('utama').hidden=false;$('tabTim').hidden=DB.staf.role!=='superadmin';await muat();lihat('vCari');if(DB.staf.role==='superadmin')tim().catch(()=>{})}
 async function muat(){
   const [kar,pin,bay,daf,aturR,plog]=await Promise.all([q('/rest/v1/karyawan?select=*&order=nama'),q('/rest/v1/pinjaman?select=*'),q('/rest/v1/pembayaran?select=*&order=periode.asc,id.asc'),q('/rest/v1/pendaftaran_portal?select=*&status=eq.menunggu&order=created_at'),q('/rest/v1/pengaturan?select=*&id=eq.1'),q('/rest/v1/pengingat_log?select=*&order=created_at.desc&limit=40')]);
   const by={};bay.forEach(b=>(by[b.pinjaman_id]=by[b.pinjaman_id]||[]).push(b));
@@ -255,7 +269,7 @@ async function muat(){
 $('bSegar').onclick=async()=>{const b=$('bSegar');b.disabled=true;try{await muat();toast('Data terbaru sudah dimuat')}catch(e){toast(e.message)}finally{b.disabled=false}};
 
 /* ===== navigasi ===== */
-function lihat(v){['vCari','vSetor','vLaporan','vSemua','vAtur','vDaftar'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
+function lihat(v){['vCari','vSetor','vLaporan','vSemua','vAtur','vDaftar','vTim'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='vLaporan'&&b.dataset.v==='vCari')));scrollTo(0,0)}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;CUR=null;lihat(b.dataset.v);if(b.dataset.v==='vCari')$('q').focus()};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
@@ -571,8 +585,21 @@ $('bWa').onclick=async()=>{const ubah=[...$('aWa').querySelectorAll('input.wa')]
   await muat();b.disabled=false;b.textContent='Simpan nomor yang diubah';toast(`${ok} nomor tersimpan`+(gagal.length?`, gagal: ${gagal.join(', ')}`:''))};
 
 
+/* ===== tim admin (khusus Owner; aturan akses dijaga di fungsi server admin-tim) ===== */
+async function tim(){const L=await q('/rest/v1/staff?select=user_id,nama,role,aktif,hp&order=role.desc,nama');
+  $('timList').innerHTML=L.map(s=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><span><b>${esc(s.nama)}</b> ${s.role==='superadmin'?'<span class="chip gold">Owner</span>':s.aktif?'<span class="chip ok">Admin</span>':'<span class="chip bad">Dinonaktifkan</span>'}<br><small style="color:var(--mute)">${s.hp?esc(s.hp.replace(/^62/,'0')):'nomor belum diisi'}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${s.role==='admin'?`<button class="btn ghost sm" type="button" data-t="sandi" data-id="${s.user_id}" data-n="${esc(s.nama)}">Atur ulang sandi</button><button class="btn sm${s.aktif?' red':''}" type="button" data-t="${s.aktif?'mati':'hidup'}" data-id="${s.user_id}" data-n="${esc(s.nama)}">${s.aktif?'Nonaktifkan':'Aktifkan'}</button>`:''}</span></div>`).join('')}
+const kirimTim=body=>q('/functions/v1/admin-tim',{method:'POST',body});
+$('fTim').onsubmit=async e=>{e.preventDefault();const b=$('bTim');$('eTim').textContent='';b.disabled=true;b.textContent='Mendaftarkan…';
+  try{await kirimTim({aksi:'tambah',nama:$('mNama').value,hp:$('mHp').value,sandi:$('mPw').value});['mNama','mHp','mPw'].forEach(i=>$(i).value='');await tim();toast('Admin baru terdaftar')}
+  catch(err){$('eTim').textContent=err.message}finally{b.disabled=false;b.textContent='Daftarkan admin'}};
+$('timList').onclick=async e=>{const b=e.target.closest('button[data-t]');if(!b)return;const {t,id,n}=b.dataset;
+  if(t==='sandi'){buka(`<h3>Atur ulang sandi</h3><p class="sub">${esc(n)}</p><form id="fUl" novalidate><label for="uPw">Kata sandi sementara yang baru</label><input id="uPw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="sub" style="margin-top:8px">Minimal 8 karakter, campuran huruf dan angka.</p><div class="err" id="eUl" role="alert"></div><div class="act"><button class="btn ghost" type="button" id="uB">Batal</button><button class="btn gold" type="submit" id="uS">Simpan</button></div></form>`);
+    $('uB').onclick=tutup;$('fUl').onsubmit=async ev=>{ev.preventDefault();$('uS').disabled=true;try{await kirimTim({aksi:'sandi',user_id:id,sandi:$('uPw').value});tutup();toast('Kata sandi '+n+' sudah diatur ulang')}catch(err){$('eUl').textContent=err.message;$('uS').disabled=false}};return}
+  if(t==='mati'&&!confirm(`Nonaktifkan ${n}? Ia tidak bisa lagi membuka data pinjaman.`))return;
+  b.disabled=true;try{await kirimTim({aksi:'status',user_id:id,aktif:t==='hidup'});await tim();toast(t==='mati'?n+' dinonaktifkan':n+' diaktifkan')}catch(err){toast(err.message);b.disabled=false}};
+
 /* ===== akun: ganti kata sandi ===== */
-$('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${esc(S.email)} · ${esc(DB.staf.nama)} · ${DB.staf.role==='superadmin'?'Owner':'Admin'}</p>
+$('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${DB.staf.hp?esc(DB.staf.hp.replace(/^62/,'0')):esc(S.email)} · ${esc(DB.staf.nama)} · ${DB.staf.role==='superadmin'?'Owner':'Admin'}</p>
   <form id="fSandi" novalidate><label for="pwL">Kata sandi sekarang</label><input id="pwL" type="password" autocomplete="current-password">
   <label for="pwB">Kata sandi baru (minimal 8 karakter)</label><input id="pwB" type="password" autocomplete="new-password">
   <label for="pwB2">Ulangi kata sandi baru</label><input id="pwB2" type="password" autocomplete="new-password">
