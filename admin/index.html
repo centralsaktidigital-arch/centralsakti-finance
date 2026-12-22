@@ -196,7 +196,7 @@ h2.sec{font-size:18px;margin-top:22px}
         <div class="err" id="eA" role="alert"></div>
         <button class="btn gold" type="submit" id="bAtur" style="margin-top:6px">Simpan pengaturan</button>
       </form>
-      <div class="card" style="margin-top:14px"><b>Tes kirim WhatsApp</b><p style="color:var(--mute);font-size:14px">Kirim satu pesan contoh ke nomor Bapak untuk memastikan Fonnte tersambung.</p>
+      <div class="card" style="margin-top:14px"><b>Tes kirim WhatsApp</b><p style="color:var(--mute);font-size:14px">Kirim satu pesan contoh ke nomor Anda untuk memastikan Fonnte tersambung.</p>
         <div style="display:flex;gap:8px;margin-top:10px"><input id="aTesHp" inputmode="tel" placeholder="08…"><button class="btn sm" type="button" id="bTes">Kirim tes</button></div><div class="err" id="eTes" role="alert"></div></div>
       <h2 class="sec">Pengingat 14 hari ke depan</h2><div class="list" id="aJadwal"></div>
       <h2 class="sec">Nomor WhatsApp karyawan</h2><p style="color:var(--mute);font-size:14px">Nomor ini dipakai untuk pengingat dan untuk masuk Portal Nasabah. Beri tahu karyawan bahwa nomornya dipakai untuk keperluan ini.</p>
@@ -227,19 +227,18 @@ function simpan(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.exp
 async function tok(){if(!S)throw new Error('Silakan masuk lagi.');if(Date.now()>S.exp){try{simpan(await auth('refresh_token',{refresh_token:S.rt}))}catch(e){keluar();throw new Error('Sesi habis. Silakan masuk lagi.')}}return S.at}
 async function q(path,o={}){return C.api(path,Object.assign({},o,{token:await tok()}))}
 function keluar(){S=null;try{sessionStorage.removeItem(SK)}catch(_){}$('utama').hidden=true;$('masuk').hidden=false;$('pw').value=''}
-/* nomor HP admin -> akun; tetap wajib kata sandi. Email juga masih diterima. */
-const HP_ADMIN={'6289659158578':'centralsaktikredit@gmail.com','62811295886':'centralsaktikredit@gmail.com'};
-function akun(v){v=v.trim();if(v.includes('@'))return v;const d=v.replace(/\D/g,'').replace(/^0/,'62').replace(/^8/,'628');return HP_ADMIN[d]||null}
+/* masuk pakai nomor HP lewat fungsi server admin-masuk (email akun tidak tampil di sini); email juga masih diterima */
+async function masukAkun(u,p){u=u.trim();return u.includes('@')?auth('password',{email:u,password:p}):C.api('/functions/v1/admin-masuk',{method:'POST',body:{hp:u,password:p}})}
 $('fMasuk').addEventListener('submit',async e=>{e.preventDefault();const b=$('bM');b.disabled=true;b.textContent='Memeriksa…';$('eM').textContent='';
-  try{const em=akun($('em').value);if(!em)throw new Error('Nomor HP ini belum terdaftar sebagai admin.');simpan(await auth('password',{email:em,password:$('pw').value}));$('pw').value='';await mulai()}
+  try{simpan(await masukAkun($('em').value,$('pw').value));$('pw').value='';await mulai()}
   catch(err){$('eM').textContent=/invalid/i.test(err.message)?'Nomor HP atau kata sandi salah.':err.message}
   finally{b.disabled=false;b.textContent='Masuk'}});
 $('bKeluar').onclick=()=>{fetch(C.URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar()};
 
 async function mulai(){
   const st=await q('/rest/v1/staff?select=nama,role&user_id=eq.'+S.uid);
-  if(!st.length){keluar();$('eM').textContent='Akun ini belum diberi akses admin. Hubungi superadmin.';return}
-  DB.staf=st[0];$('siapa').textContent=(DB.staf.role==='superadmin'?'Superadmin':'Admin')+' · '+DB.staf.nama.split(' ')[0];
+  if(!st.length){keluar();$('eM').textContent='Akun ini belum diberi akses admin. Hubungi owner.';return}
+  DB.staf=st[0];$('siapa').textContent=(DB.staf.role==='superadmin'?'Owner':'Admin')+' · '+DB.staf.nama.split(' ')[0];
   $('masuk').hidden=true;$('utama').hidden=false;await muat();lihat('vCari')}
 async function muat(){
   const [kar,pin,bay,daf,aturR,plog]=await Promise.all([q('/rest/v1/karyawan?select=*&order=nama'),q('/rest/v1/pinjaman?select=*'),q('/rest/v1/pembayaran?select=*&order=periode.asc,id.asc'),q('/rest/v1/pendaftaran_portal?select=*&status=eq.menunggu&order=created_at'),q('/rest/v1/pengaturan?select=*&id=eq.1'),q('/rest/v1/pengingat_log?select=*&order=created_at.desc&limit=40')]);
@@ -547,7 +546,7 @@ function tagihan(p){const n=p.h.next||{periode:p.h.mulai,pokok:0,bunga:0,admin:0
 /* ===== pengingat & denda ===== */
 function atur(){const A=DB.atur,su=DB.staf.role==='superadmin';
   $('aDenda').value=Math.round(+A.denda_terlambat||0);$('aHari').value=A.hari_pengingat;$('aRek').value=A.rekening||'';$('aAktif').checked=!!A.pengingat_aktif;
-  ['aDenda','aHari','aRek','aAktif','bAtur'].forEach(i=>$(i).disabled=!su);if(!su)$('eA').textContent='Hanya superadmin yang bisa mengubah pengaturan.';
+  ['aDenda','aHari','aRek','aAktif','bAtur'].forEach(i=>$(i).disabled=!su);if(!su)$('eA').textContent='Hanya Owner yang bisa mengubah pengaturan.';
   const today=C.hariIni(),hp=+A.hari_pengingat||7,J=[];
   DB.pin.forEach(p=>{const n=p.h.next;if(p.h.lunas||!n||!n.jatuh)return;const kirim=new Date(Date.parse(n.jatuh)-hp*864e5).toISOString().slice(0,10),d=C.selisihHari(today,kirim);if(d>=0&&d<=14)J.push({p,n,kirim})});
   J.sort((a,b)=>a.kirim.localeCompare(b.kirim));
@@ -573,7 +572,7 @@ $('bWa').onclick=async()=>{const ubah=[...$('aWa').querySelectorAll('input.wa')]
 
 
 /* ===== akun: ganti kata sandi ===== */
-$('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${esc(S.email)} · ${esc(DB.staf.nama)} · ${DB.staf.role==='superadmin'?'Superadmin':'Admin'}</p>
+$('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${esc(S.email)} · ${esc(DB.staf.nama)} · ${DB.staf.role==='superadmin'?'Owner':'Admin'}</p>
   <form id="fSandi" novalidate><label for="pwL">Kata sandi sekarang</label><input id="pwL" type="password" autocomplete="current-password">
   <label for="pwB">Kata sandi baru (minimal 8 karakter)</label><input id="pwB" type="password" autocomplete="new-password">
   <label for="pwB2">Ulangi kata sandi baru</label><input id="pwB2" type="password" autocomplete="new-password">
