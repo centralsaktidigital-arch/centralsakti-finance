@@ -132,6 +132,7 @@ h2.sec{font-size:18px;margin-top:22px}
 /* kolom berdampingan: kotak isian selalu sejajar walau judulnya beda baris */
 .g2{align-items:end}.g2>div{min-width:0}
 #fAtur .btn,#fTim .btn{width:100%}
+.lupa{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--navy,#0b1d45);font:600 15px/1.3 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -147,6 +148,7 @@ h2.sec{font-size:18px;margin-top:22px}
     <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">
     <div class="err" id="eM" role="alert"></div>
     <button class="btn gold w" id="bM" type="submit" style="margin-top:12px">Masuk</button>
+    <button class="lupa" id="bLupa" type="button">Lupa sandi?</button>
   </form>
 </section>
 
@@ -251,6 +253,26 @@ $('fMasuk').addEventListener('submit',async e=>{e.preventDefault();const b=$('bM
   try{simpan(await masukAkun($('em').value,$('pw').value));$('pw').value='';await mulai()}
   catch(err){$('eM').textContent=/invalid/i.test(err.message)?'Nomor HP atau kata sandi salah.':err.message}
   finally{b.disabled=false;b.textContent='Masuk'}});
+/* ===== lupa sandi: kode dikirim ke email akun lewat fungsi server admin-lupa ===== */
+$('bLupa').onclick=()=>{let hp='';const kirim=()=>C.api('/functions/v1/admin-lupa',{method:'POST',body:{aksi:'kirim',hp}});
+  buka(`<h3>Lupa sandi</h3><p class="sub">Isi nomor HP Anda. Kode untuk membuat sandi baru dikirim ke email yang terdaftar di akun.</p><form id="fL1" novalidate><label for="lHp">Nomor HP</label><input id="lHp" inputmode="tel" autocomplete="username" placeholder="08…" value="${esc($('em').value.includes('@')?'':$('em').value)}">
+  <div class="err" id="eL1" role="alert"></div><div class="act"><button class="btn ghost" type="button" id="lB">Batal</button><button class="btn gold" type="submit" id="lK">Kirim kode</button></div></form>`);
+  $('lB').onclick=tutup;
+  $('fL1').onsubmit=async e=>{e.preventDefault();const b=$('lK');hp=$('lHp').value.trim();b.disabled=true;b.textContent='Mengirim…';$('eL1').textContent='';
+    try{await kirim();langkah2()}catch(err){$('eL1').textContent=err.message;b.disabled=false;b.textContent='Kirim kode'}};
+  const langkah2=()=>{buka(`<h3>Buat sandi baru</h3><p class="sub">Kalau nomor ini terdaftar, email berjudul “kode masuk Central Sakti” segera sampai. Cek juga folder spam. Ketik kodenya di sini, jangan tekan tombol di email.</p>
+  <form id="fL2" novalidate><label for="lKd">Kode dari email</label><input id="lKd" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+  <label for="lP1">Kata sandi baru</label><input id="lP1" type="password" autocomplete="new-password"><label for="lP2">Ulangi kata sandi baru</label><input id="lP2" type="password" autocomplete="new-password">
+  <p class="sub" style="margin-top:8px">Minimal 8 karakter, campuran huruf dan angka. Kode tidak datang? Admin bisa minta Owner mengatur ulang sandinya di menu Tim admin.</p>
+  <div class="err" id="eL2" role="alert"></div><div class="act"><button class="btn ghost" type="button" id="lT">Batal</button><button class="btn gold" type="submit" id="lS">Simpan sandi</button></div></form>`);
+    $('lT').onclick=tutup;
+    $('fL2').onsubmit=async e=>{e.preventDefault();const b=$('lS'),er=$('eL2'),n=$('lP1').value,k=$('lKd').value.replace(/\s/g,'');er.textContent='';
+      if(!/^\d{6,10}$/.test(k)){er.textContent='Isi kode angka dari email.';return}
+      if(n.length<8||!/[a-z]/i.test(n)||!/\d/.test(n)){er.textContent='Kata sandi minimal 8 karakter, campuran huruf dan angka.';return}
+      if(n!==$('lP2').value){er.textContent='Ulangan kata sandi tidak sama.';return}
+      b.disabled=true;b.textContent='Menyimpan…';
+      try{await C.api('/functions/v1/admin-lupa',{method:'POST',body:{aksi:'ganti',hp,kode:k,sandi:n}});tutup();$('em').value=hp;$('pw').value='';$('eM').textContent='';toast('Sandi baru tersimpan. Silakan masuk.');$('pw').focus()}
+      catch(err){er.textContent=err.message;b.disabled=false;b.textContent='Simpan sandi'}}}};
 $('bKeluar').onclick=()=>{fetch(C.URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar()};
 
 async function mulai(){
