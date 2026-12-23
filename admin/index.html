@@ -231,6 +231,7 @@ h2.sec{font-size:18px;margin-top:22px}
 <div class="mod" id="mod" hidden role="dialog" aria-modal="true"><div class="bx" id="mBx"></div></div>
 
 <script src="../js/csf.js"></script>
+<script src="../js/akad.js"></script>
 <script>
 {
 const C=window.CSF,$=id=>document.getElementById(id),rp=C.rp,esc=C.esc;
@@ -317,7 +318,7 @@ function laporan(id,diam){const k=DB.kar.find(x=>x.id===id);if(!k)return;CUR=id;
   $('bPortalK').onclick=async()=>{const b=$('bPortalK');b.disabled=true;b.textContent='Membuka…';try{const d=await q('/rest/v1/rpc/admin_portal_data',{method:'POST',body:{p_karyawan:k.id}});localStorage.setItem('csf-pratinjau',JSON.stringify({t:Date.now(),d}));location.href='../portal/?pratinjau'}catch(e){toast(e.message);b.disabled=false;b.textContent='Lihat di portal'}};$('bEditK').onclick=()=>ubahKaryawan(k);$('bBaruK').onclick=()=>pinjamanBaru(k.id);
   $('vLaporan').querySelectorAll('[data-kw]').forEach(b=>b.onclick=()=>{const id=+b.dataset.kw,p=DB.pin.find(x=>x.bayar.some(y=>y.id===id));if(!p)return;bukaKwitansi(p,p.bayar.find(y=>y.id===id))});
   $('vLaporan').querySelectorAll('[data-hapus]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus catatan pembayaran ini? Sisa pokok akan dihitung ulang.'))return;b.disabled=true;try{await q('/rest/v1/pembayaran?id=eq.'+b.dataset.hapus,{method:'DELETE',prefer:'return=minimal'});await muat();toast('Catatan pembayaran dihapus')}catch(e){toast(e.message);b.disabled=false}});
-  $('vLaporan').querySelectorAll('[data-aksi]').forEach(b=>b.onclick=()=>{const p=DB.pin.find(x=>x.id===b.dataset.p);({bayar:()=>catat(p),lewati:()=>catat(p,true),syarat:()=>ubahSyarat(p),tagihan:()=>tagihan(p)})[b.dataset.aksi]()});
+  $('vLaporan').querySelectorAll('[data-aksi]').forEach(b=>b.onclick=()=>{const p=DB.pin.find(x=>x.id===b.dataset.p);({bayar:()=>catat(p),lewati:()=>catat(p,true),syarat:()=>ubahSyarat(p),tagihan:()=>tagihan(p),akad:()=>buatAkad(p)})[b.dataset.aksi]()});
   if(!diam)lihat('vLaporan')}
 function kontrak(p){const h=p.h;
   const st=h.lunas?'<span class="chip ok">Lunas</span>':h.telatHari>0?`<span class="chip bad">Terlambat ${h.telatHari} hari</span>`:h.lewatTenor?'<span class="chip bad">Lewat tenor</span>':'<span class="chip gold">Berjalan</span>';
@@ -346,7 +347,7 @@ function kontrak(p){const h=p.h;
     <div class="scroll"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Pokok</th><th class="r">Bunga</th><th class="r hp">Admin/denda</th><th class="r">Total</th></tr></thead><tbody>${riwayat||'<tr><td colspan="5" style="color:var(--mute)">Belum ada pembayaran tercatat.</td></tr>'}</tbody></table></div>
     <p style="font-size:13px;color:var(--mute);margin-top:6px">Tercatat di sistem: bunga ${rp(h.bungaSistem)} · admin ${rp(h.adminSistem)}${h.dendaSistem?' · denda '+rp(h.dendaSistem):''}</p>
     ${proy}
-    <div class="kon-f">${h.lunas?'':`<button class="btn sm" type="button" data-aksi="bayar" data-p="${p.id}">Catat pembayaran</button><button class="btn ghost sm" type="button" data-aksi="tagihan" data-p="${p.id}">Buat tagihan</button><button class="btn ghost sm" type="button" data-aksi="lewati" data-p="${p.id}">Bulan ini dilewati</button>`}<button class="btn ghost sm" type="button" data-aksi="syarat" data-p="${p.id}">Ubah syarat / catatan</button></div>
+    <div class="kon-f">${h.lunas?'':`<button class="btn sm" type="button" data-aksi="bayar" data-p="${p.id}">Catat pembayaran</button><button class="btn ghost sm" type="button" data-aksi="tagihan" data-p="${p.id}">Buat tagihan</button><button class="btn ghost sm" type="button" data-aksi="lewati" data-p="${p.id}">Bulan ini dilewati</button>`}<button class="btn ghost sm" type="button" data-aksi="akad" data-p="${p.id}">Buat akad</button><button class="btn ghost sm" type="button" data-aksi="syarat" data-p="${p.id}">Ubah syarat / catatan</button></div>
   </div></article>`}
 
 /* ===== modal: catat pembayaran, ubah syarat, ubah karyawan ===== */
@@ -538,6 +539,34 @@ function lihatDok(o,hp){const html=C.dokumen(o);
   <p class="sub" style="margin-top:8px">${hp?'Kirim WA membuka chat ke '+esc(hp.replace(/^62/,'0'))+'.':'Nomor WA karyawan belum diisi; Kirim WA akan meminta Bapak memilih kontak.'}</p>`);
   $('dokF').srcdoc=html;$('dTutup').onclick=tutup;$('dCetak').onclick=()=>C.cetak(html);
   $('dWa').href=`https://wa.me/${hp||''}?text=`+encodeURIComponent(C.teksWA(o))}
+/* ===== akad: data pribadi hanya dipakai untuk mencetak, tidak dikirim atau disimpan ===== */
+function buatAkad(p){const J=C.akadJadwal(p),k=p.k,muka=C.akadAdminAwal(p.tenor),jamin=p.produk==='kds'||p.produk==='dana_tunai',besar=+p.pokok_awal>10000000;
+  buka(`<h3>Buat akad</h3><p class="sub">${esc(p.kode||'Tanpa nomor KB')} · ${esc(C.judul(k.nama))} · ${rp(+p.pokok_awal)}${p.tenor?' · '+p.tenor+' bulan':''}</p>
+  ${J?'':'<div class="box warn"><b>Jadwal belum lengkap</b>Isi tanggal pinjam, tenor, dan bunga lewat Ubah syarat dulu supaya jadwal angsuran terisi otomatis.</div>'}
+  <p class="sub" style="margin-top:8px">Data di bawah hanya dipakai untuk mencetak dan tidak disimpan. Yang dikosongkan menjadi titik-titik untuk diisi tangan.</p><form id="fK2" novalidate>
+  <div class="g2"><div><label for="kSt">Status</label><select id="kSt"><option value="karyawan">Karyawan</option><option value="rekanan">Rekanan</option></select></div><div><label for="kTgl">Tanggal akad</label><input id="kTgl" type="date" value="${p.tgl_pinjam||hariIni()}"></div></div>
+  <label for="kNama">Nama sesuai KTP</label><input id="kNama" maxlength="80" autocomplete="off" value="${esc(C.judul(k.nama_lengkap||k.nama))}">
+  <div class="g2"><div><label for="kNik">NIK</label><input id="kNik" inputmode="numeric" maxlength="16" autocomplete="off"></div><div><label for="kTtl">Tempat, tgl lahir</label><input id="kTtl" maxlength="60" autocomplete="off"></div></div>
+  <label for="kAl">Alamat sesuai KTP</label><input id="kAl" maxlength="160" autocomplete="off">
+  <div class="g2"><div><label for="kJab" id="lJab">Jabatan</label><input id="kJab" maxlength="60" autocomplete="off"></div><div><label for="kWa">Nomor WhatsApp</label><input id="kWa" inputmode="tel" autocomplete="off" value="${esc((k.hp||'').replace(/^62/,'0'))}"></div></div>
+  <div class="g2"><div id="wUp"><label for="kUp">Upah per bulan</label><input id="kUp" inputmode="numeric" autocomplete="off"></div><div><label for="kCara">Cara bayar</label><select id="kCara"><option value="gaji">Potong gaji</option><option value="transfer">Transfer</option><option value="kasir">Kasir cabang</option></select></div></div>
+  <label for="kKel">Keluarga yang bisa dihubungi (nama, hubungan, no. HP)</label><input id="kKel" maxlength="120" autocomplete="off">
+  <label for="kPer">Keperluan pinjaman</label><input id="kPer" maxlength="120" autocomplete="off">
+  <label for="kCair">Rekening pencairan (bank, nomor, atas nama)</label><input id="kCair" maxlength="120" autocomplete="off">
+  <div class="g2"><div><label for="kAdm">Biaya admin di awal</label><input id="kAdm" inputmode="numeric" value="0"></div><div><label for="kAc">Admin dibayar</label><select id="kAc"><option value="">Belum dipilih</option><option value="depan">Di depan</option><option value="potong">Dipotong dari dana</option></select></div></div>
+  <p class="sub" id="iAdm"></p>
+  <label style="display:flex;align-items:center;gap:10px;margin-top:10px"><input type="checkbox" id="kJam" style="width:22px;height:22px;min-height:22px;margin:0;flex:none"${jamin?' checked':''}> Pakai jaminan BPKB</label>
+  <div id="wJam"><label for="kJt">Kendaraan (tipe, tahun, nopol, no. BPKB, atas nama)</label><input id="kJt" maxlength="180" autocomplete="off"></div>
+  <div id="wPas"><label for="kPas">Nama suami / istri</label><input id="kPas" maxlength="80" autocomplete="off"></div>
+  <div class="act"><button class="btn ghost" type="button" id="kKos">Akad kosong</button><button class="btn gold" type="submit">Lihat akad</button></div></form>`);
+  const ui=ganti=>{const rek=$('kSt').value==='rekanan';$('lJab').textContent=rek?'Nama usaha':'Jabatan';$('wUp').hidden=rek;if(ganti){$('kCara').value=rek?'transfer':'gaji';$('kAdm').value=rek?muka:0}
+    const a=+p.admin_bulanan||0;$('iAdm').textContent=rek?(a?`Data pinjaman ini masih memuat admin ${rp(a)} per bulan. Rekanan memakai admin di awal, jadi ubah dulu lewat Ubah syarat supaya tidak dobel.`:'Rekanan: Rp200.000 sampai 1 tahun, Rp400.000 sampai 2 tahun, Rp500.000 untuk 3 tahun.'):(a?`Karyawan: admin ${rp(a)} per angsuran, sudah masuk di jadwal.`:'Data pinjaman ini belum memuat admin per angsuran.');
+    $('wJam').hidden=!$('kJam').checked;$('wPas').hidden=!(besar||$('kJam').checked)};
+  ui(false);$('kSt').onchange=()=>ui(true);$('kJam').onchange=()=>ui(false);
+  const tampil=html=>{const w=window.open('','_blank');if(!w){toast('Izinkan pop-up di browser untuk membuka akad');return}w.document.open();w.document.write(html);w.document.close()};
+  $('kKos').onclick=()=>tampil(C.akad(null,{status:$('kSt').value}));
+  $('fK2').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();
+    tampil(C.akad(p,{status:v('kSt'),tanggal:v('kTgl'),nama:v('kNama'),nik:v('kNik'),ttl:v('kTtl'),alamat:v('kAl'),jabatan:v('kJab'),cabang:v('kSt')==='rekanan'?'':(k.cabang||''),wa:v('kWa'),upah:angka(v('kUp')),cara:v('kCara'),keluarga:v('kKel'),keperluan:v('kPer'),pencairan:v('kCair'),adminAwal:angka(v('kAdm')),adminCara:v('kAc'),jaminan:$('kJam').checked,jamTeks:v('kJt'),pasangan:v('kPas')}))}}
 function bukaKwitansi(p,b){lihatDok(C.kwitansi(p,p.h,b,p.k.nama_lengkap||p.k.nama,subK(p.k),DB.staf.nama),p.k.hp)}
 function tagihan(p){const n=p.h.next||{periode:p.h.mulai,pokok:0,bunga:0,admin:0};
   buka(`<h3>Buat tagihan</h3><p class="sub">${esc(p.kode||'Tanpa nomor KB')} · ${esc(C.judul(p.k.nama))} · sisa pokok ${rp(p.h.sisa)}</p><form id="fT" novalidate>
