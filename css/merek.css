@@ -1,0 +1,8 @@
+/* Gaya bersama portal dan admin: huruf dan warna yang sama dengan halaman depan */
+@font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-800.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-800-miring.woff2) format("woff2");font-weight:800;font-style:italic;font-display:swap}
+:root{--gg:#ffbc05}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;letter-spacing:-.03em}
+.btn{border-radius:9px;font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;letter-spacing:-.01em;box-shadow:none}
+.btn.ghost{box-shadow:inset 0 0 0 1.5px currentColor}.btn.gold{color:#021d50;text-shadow:none}
