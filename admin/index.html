@@ -237,15 +237,18 @@ h2.sec{font-size:18px;margin-top:22px}
 {
 const C=window.CSF,$=id=>document.getElementById(id),rp=C.rp,esc=C.esc;
 const SK='csf-admin-sesi';
-let S=null,DB={kar:[],pin:[],daf:[],staf:null},F='aktif',CUR=null;
+let S=null,HO=false,DB={kar:[],pin:[],daf:[],staf:null},F='aktif',CUR=null;
 try{S=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(_){}
+/* Yang masuk lewat Portal HO: sesinya disimpan Portal HO di perangkat itu, jadi di sini tidak ditanya kata sandi lagi. */
+const sesiHo=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(_){return null}};
+if(!S&&(S=sesiHo()))HO=true;
 
 /* ===== sesi admin (Supabase Auth email + kata sandi) ===== */
 async function auth(grant,body){return C.api('/auth/v1/token?grant_type='+grant,{method:'POST',body})}
-function simpan(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,uid:j.user.id,email:j.user.email};try{sessionStorage.setItem(SK,JSON.stringify(S))}catch(_){}}
-async function tok(){if(!S)throw new Error('Silakan masuk lagi.');if(Date.now()>S.exp){try{simpan(await auth('refresh_token',{refresh_token:S.rt}))}catch(e){keluar();throw new Error('Sesi habis. Silakan masuk lagi.')}}return S.at}
+function simpan(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,uid:j.user.id,email:j.user.email};try{(HO?localStorage:sessionStorage).setItem(SK,JSON.stringify(S))}catch(_){}}
+async function tok(){if(HO){S=sesiHo();if(!S){keluar();location.replace('../ho/')}}if(!S)throw new Error('Silakan masuk lagi.');if(Date.now()>S.exp){try{simpan(await auth('refresh_token',{refresh_token:S.rt}))}catch(e){if(HO&&!(e.status>=400&&e.status<500&&e.status!==429))throw e;const ho=HO;keluar();if(ho)location.replace('../ho/');throw new Error('Sesi habis. Silakan masuk lagi.')}}return S.at}
 async function q(path,o={}){return C.api(path,Object.assign({},o,{token:await tok()}))}
-function keluar(){S=null;try{sessionStorage.removeItem(SK)}catch(_){}$('utama').hidden=true;$('masuk').hidden=false;$('pw').value=''}
+function keluar(){S=null;try{sessionStorage.removeItem(SK);if(HO)localStorage.removeItem(SK)}catch(_){}HO=false;$('utama').hidden=true;$('masuk').hidden=false;$('pw').value=''}
 /* masuk pakai nomor HP lewat fungsi server admin-masuk (email akun tidak tampil di sini); email juga masih diterima */
 async function masukAkun(u,p){u=u.trim();return u.includes('@')?auth('password',{email:u,password:p}):C.api('/functions/v1/admin-masuk',{method:'POST',body:{hp:u,password:p}})}
 $('fMasuk').addEventListener('submit',async e=>{e.preventDefault();const b=$('bM');b.disabled=true;b.textContent='Memeriksa…';$('eM').textContent='';
@@ -272,7 +275,7 @@ $('bLupa').onclick=()=>{let hp='';const kirim=()=>C.api('/functions/v1/admin-lup
       b.disabled=true;b.textContent='Menyimpan…';
       try{await C.api('/functions/v1/admin-lupa',{method:'POST',body:{aksi:'ganti',hp,kode:k,sandi:n}});tutup();$('em').value=hp;$('pw').value='';$('eM').textContent='';toast('Sandi baru tersimpan. Silakan masuk.');$('pw').focus()}
       catch(err){er.textContent=err.message;b.disabled=false;b.textContent='Simpan sandi'}}}};
-$('bKeluar').onclick=()=>{fetch(C.URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar()};
+$('bKeluar').onclick=()=>{const ho=HO;fetch(C.URL+'/auth/v1/logout'+(ho?'?scope=local':''),{keepalive:true,method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+(S&&S.at)}}).catch(()=>{});keluar();if(ho)location.replace('../ho/')};
 
 async function mulai(){
   const st=await q('/rest/v1/staff?select=nama,role,hp&aktif=is.true&user_id=eq.'+S.uid);
@@ -669,7 +672,7 @@ $('bAkun').onclick=()=>{buka(`<h3>Akun Anda</h3><p class="sub">${DB.staf.hp?esc(
     catch(err){er.textContent=/same|different/i.test(err.message)?'Kata sandi baru harus berbeda.':/weak|characters/i.test(err.message)?'Kata sandi terlalu lemah. Gunakan gabungan huruf dan angka.':err.message}
     finally{b.disabled=false;b.textContent='Ganti kata sandi'}}};
 
-if(S)mulai().catch(()=>keluar());
+if(S){if(HO)$('masuk').hidden=true;mulai().catch(e=>{if(HO&&S&&e.status!==401&&e.status!==403){$('masuk').hidden=false;$('eM').textContent=e.message+' Lalu muat ulang halaman ini.'}else keluar()})}
 }
 </script>
 </body>

@@ -32,15 +32,19 @@ footer{padding:30px 0 60px;color:#c3d0ec;font-size:15px}footer p{max-width:66ch}
 <div id="isi" hidden><header><div class="w"><h1>Portal HO</h1><button class="k" id="bK" type="button">Keluar</button></div></header><main id="daftar"></main></div>
 <script src="../js/csf.js"></script>
 <script>
-{const C=window.CSF,$=i=>document.getElementById(i),SK='cs-portal-ho',esc=C.esc;
-// Alamat diambil dari database sesuai email yang masuk. Yang disimpan di HP hanya daftar alamat, bukan sesi masuk.
+{const C=window.CSF,$=i=>document.getElementById(i),SK='cs-portal-ho',SA='csf-admin-sesi',esc=C.esc;
+// Alamat diambil dari database sesuai email yang masuk. Yang punya akses Admin: sesinya ikut disimpan di perangkat ini
+// supaya Admin terbuka tanpa kata sandi. Tombol Keluar menghapusnya.
 const GRUP=[['csf','Central Sakti Finance','--b:#021d50;--c:#fff;--u:#ffbc05;--ut:#021d50;--p:#0f3a86;--t:#fff'],['csm','Central Sakti Motor','--b:#b3122a;--c:#fff;--u:#fff;--ut:#8d0c20;--p:#8d0c20;--t:#fff'],['mgb','Megaban','--b:#ffd21f;--c:#0a2a7a;--u:#0a2a7a;--ut:#fff;--p:#fff;--t:#0a2a7a']];
 let email='';
 const simpan=d=>{try{localStorage.setItem(SK,JSON.stringify(d))}catch(_){}},langkah=n=>{$('l1').hidden=n!==1;$('l2').hidden=n!==2;$('bU').hidden=n!==2;$('bM').textContent=n===1?'Kirim kode':'Buka portal';$('er').textContent='';(n===1?$('em'):$('kd')).focus()};
-const lepas=()=>{try{localStorage.removeItem(SK)}catch(_){}$('daftar').textContent='';$('isi').hidden=true;$('masuk').hidden=false;$('kd').value='';langkah(1)};
+const punyaAdmin=d=>d.some(x=>x.grup==='csf'&&/^https:\/\/[^/]+\/admin\/$/.test(x.url)),putus=at=>fetch(C.URL+'/auth/v1/logout?scope=local',{method:'POST',keepalive:true,headers:{apikey:C.KEY,Authorization:'Bearer '+at}}).catch(()=>{});
+const sesi=()=>{try{return JSON.parse(localStorage.getItem(SA)||'null')}catch(_){return null}};
+const lepas=()=>{const s=sesi();if(s)putus(s.at);try{localStorage.removeItem(SK);localStorage.removeItem(SA)}catch(_){}$('daftar').textContent='';$('isi').hidden=true;$('masuk').hidden=false;$('kd').value='';langkah(1)};
 const buka=d=>{$('daftar').innerHTML=GRUP.filter(([g])=>d.some(x=>x.grup===g)).map(([g,n,w])=>`<section style="${w}"><div class="w"><div class="h">${g==='csf'?'<svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>':''}<h2>${n}</h2></div><div class="l">${d.filter(x=>x.grup===g&&/^https:/.test(x.url)).map(x=>`<a class="a${x.utama?' u':''}" href="${esc(x.url)}"${new URL(x.url).pathname==='/admin/'&&g==='csf'?'':' target="_blank" rel="noopener"'}><b>${esc(x.nama)}</b><span>${esc(x.ket)}</span></a>`).join('')}</div></div></section>`).join('');
   $('masuk').hidden=true;$('isi').hidden=false;scrollTo(0,0)};
-const masuk=async at=>{let d;try{d=await C.api('/rest/v1/ho_tautan?select=grup,nama,ket,url,utama&order=urut',{token:at})}finally{fetch(C.URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+at}}).catch(()=>{})}
+const masuk=async(at,rt,lama)=>{let d,ikut=false;try{d=await C.api('/rest/v1/ho_tautan?select=grup,nama,ket,url,utama&order=urut',{token:at});
+    if(rt&&punyaAdmin(d)){const p=JSON.parse(atob(at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));localStorage.setItem(SA,JSON.stringify({at,rt,exp:Date.now()+((+lama||3600)-60)*1000,uid:p.sub,email:p.email}));ikut=true}}finally{if(!ikut)putus(at)}
   if(!d.length)throw new Error('Akun ini belum diberi akses ke Portal HO. Hubungi Owner.');simpan(d);buka(d)};
 $('f').onsubmit=async e=>{e.preventDefault();const b=$('bM'),er=$('er'),satu=!$('l1').hidden;er.textContent='';b.disabled=true;
   try{if(satu){email=$('em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error('Isi alamat email yang benar.');
@@ -49,10 +53,10 @@ $('f').onsubmit=async e=>{e.preventDefault();const b=$('bM'),er=$('er'),satu=!$(
       $('kt').innerHTML='Kalau '+esc(email)+' terdaftar, email berjudul “kode masuk Central Sakti” segera sampai. Cek juga folder spam. <b>Ketik angkanya di sini. Jangan tekan tombol merah di email, karena kodenya langsung hangus.</b>';$('kd').value='';langkah(2)}
     else{const token=$('kd').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(token))throw new Error('Isi kode angka dari email.');
       let j;try{j=await C.api('/auth/v1/verify',{method:'POST',body:{type:'email',email,token}})}catch(x){throw new Error(x.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':x.status?'Kode salah atau sudah hangus. Tekan “Ganti email atau kirim ulang”, lalu ketik kode dari email yang paling baru.':x.message)}
-      await masuk(j.access_token)}}
+      await masuk(j.access_token,j.refresh_token,j.expires_in)}}
   catch(x){er.textContent=x.message}b.disabled=false};
 $('bU').onclick=()=>langkah(1);$('bK').onclick=lepas;
-{let d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}if(Array.isArray(d)&&d.length)buka(d)}
+{let d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}if(Array.isArray(d)&&d.length&&(!punyaAdmin(d)||sesi()))buka(d)}
 // Kalau tombol di email yang ditekan, langsung dibukakan. Isi alamatnya segera dihapus.
-{const h=new URLSearchParams(location.hash.slice(1)),at=h.get('access_token');if(at||h.get('error')){history.replaceState(null,'',location.pathname);if($('isi').hidden){if(at){$('bM').disabled=true;masuk(at).catch(x=>{$('er').textContent=x.message}).finally(()=>{$('bM').disabled=false})}else $('er').textContent='Tombol di email itu sudah tidak berlaku. Isi email lagi untuk minta kode baru.'}}}}
+{const h=new URLSearchParams(location.hash.slice(1)),at=h.get('access_token');if(at||h.get('error')){history.replaceState(null,'',location.pathname);if($('isi').hidden){if(at){$('bM').disabled=true;masuk(at,h.get('refresh_token'),h.get('expires_in')).catch(x=>{$('er').textContent=x.message}).finally(()=>{$('bM').disabled=false})}else $('er').textContent='Tombol di email itu sudah tidak berlaku. Isi email lagi untuk minta kode baru.'}}}}
 </script></body></html>
