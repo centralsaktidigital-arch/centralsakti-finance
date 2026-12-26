@@ -40,16 +40,19 @@ const simpan=d=>{try{localStorage.setItem(SK,JSON.stringify(d))}catch(_){}},lang
 const lepas=()=>{try{localStorage.removeItem(SK)}catch(_){}$('daftar').textContent='';$('isi').hidden=true;$('masuk').hidden=false;$('kd').value='';langkah(1)};
 const buka=d=>{$('daftar').innerHTML=GRUP.filter(([g])=>d.some(x=>x.grup===g)).map(([g,n,w])=>`<section style="${w}"><div class="w"><div class="h">${g==='csf'?'<svg viewBox="0 0 500 638" aria-hidden="true"><use href="#csf-logo"/></svg>':''}<h2>${n}</h2></div><div class="l">${d.filter(x=>x.grup===g&&/^https:/.test(x.url)).map(x=>`<a class="a${x.utama?' u':''}" href="${esc(x.url)}"${new URL(x.url).pathname==='/admin/'&&g==='csf'?'':' target="_blank" rel="noopener"'}><b>${esc(x.nama)}</b><span>${esc(x.ket)}</span></a>`).join('')}</div></div></section>`).join('');
   $('masuk').hidden=true;$('isi').hidden=false;scrollTo(0,0)};
+const masuk=async at=>{let d;try{d=await C.api('/rest/v1/ho_tautan?select=grup,nama,ket,url,utama&order=urut',{token:at})}finally{fetch(C.URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+at}}).catch(()=>{})}
+  if(!d.length)throw new Error('Akun ini belum diberi akses ke Portal HO. Hubungi Owner.');simpan(d);buka(d)};
 $('f').onsubmit=async e=>{e.preventDefault();const b=$('bM'),er=$('er'),satu=!$('l1').hidden;er.textContent='';b.disabled=true;
   try{if(satu){email=$('em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new Error('Isi alamat email yang benar.');
       // Jawaban dibuat sama untuk email terdaftar maupun tidak.
-      try{await C.api('/auth/v1/otp',{method:'POST',body:{email,create_user:false}})}catch(x){if(x.status===429)throw new Error('Tunggu sebentar sebelum meminta kode lagi.');if(!x.status||x.status>=500)throw new Error('Kode belum bisa dikirim. Coba lagi sebentar.')}
-      $('kt').textContent='Kalau '+email+' terdaftar, email berjudul “kode masuk Central Sakti” segera sampai. Cek juga folder spam. Ketik kodenya di sini, jangan tekan tombol di email.';$('kd').value='';langkah(2)}
+      try{await C.api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/ho/'),{method:'POST',body:{email,create_user:false}})}catch(x){if(x.status===429)throw new Error('Tunggu sebentar sebelum meminta kode lagi.');if(!x.status||x.status>=500)throw new Error('Kode belum bisa dikirim. Coba lagi sebentar.')}
+      $('kt').innerHTML='Kalau '+esc(email)+' terdaftar, email berjudul “kode masuk Central Sakti” segera sampai. Cek juga folder spam. <b>Ketik angkanya di sini. Jangan tekan tombol merah di email, karena kodenya langsung hangus.</b>';$('kd').value='';langkah(2)}
     else{const token=$('kd').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(token))throw new Error('Isi kode angka dari email.');
-      let j;try{j=await C.api('/auth/v1/verify',{method:'POST',body:{type:'email',email,token}})}catch(x){throw new Error(x.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':x.status?'Kode salah atau sudah tidak berlaku.':x.message)}
-      let d;try{d=await C.api('/rest/v1/ho_tautan?select=grup,nama,ket,url,utama&order=urut',{token:j.access_token})}finally{fetch(C.URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.KEY,Authorization:'Bearer '+j.access_token}}).catch(()=>{})}
-      if(!d.length)throw new Error('Akun ini belum diberi akses ke Portal HO. Hubungi Owner.');simpan(d);buka(d)}}
+      let j;try{j=await C.api('/auth/v1/verify',{method:'POST',body:{type:'email',email,token}})}catch(x){throw new Error(x.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':x.status?'Kode salah atau sudah hangus. Tekan “Ganti email atau kirim ulang”, lalu ketik kode dari email yang paling baru.':x.message)}
+      await masuk(j.access_token)}}
   catch(x){er.textContent=x.message}b.disabled=false};
 $('bU').onclick=()=>langkah(1);$('bK').onclick=lepas;
-{let d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}if(Array.isArray(d)&&d.length)buka(d)}}
+{let d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null')}catch(_){}if(Array.isArray(d)&&d.length)buka(d)}
+// Kalau tombol di email yang ditekan, langsung dibukakan. Isi alamatnya segera dihapus.
+{const h=new URLSearchParams(location.hash.slice(1)),at=h.get('access_token');if(at||h.get('error')){history.replaceState(null,'',location.pathname);if($('isi').hidden){if(at){$('bM').disabled=true;masuk(at).catch(x=>{$('er').textContent=x.message}).finally(()=>{$('bM').disabled=false})}else $('er').textContent='Tombol di email itu sudah tidak berlaku. Isi email lagi untuk minta kode baru.'}}}}
 </script></body></html>
