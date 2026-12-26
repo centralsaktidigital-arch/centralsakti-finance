@@ -1,0 +1,30 @@
+{
+ "id": "/ho/",
+ "name": "Portal HO",
+ "short_name": "Portal HO",
+ "description": "Kumpulan tautan kerja",
+ "lang": "id",
+ "start_url": "/ho/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#123A7A",
+ "theme_color": "#021d50",
+ "icons": [
+  {
+   "src": "/ho/ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/ho/ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/ho/ikon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
